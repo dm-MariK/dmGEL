@@ -1,11 +1,12 @@
 function importWorkSpace(obj)
-disp('File -> Import Image -> From Workspace');
+if dmGEL.Constants.DebugMode
+    disp('File -> Import Image -> From Workspace');
+end
 
 doProceed = obj.checkSaveSession;
 if ~ doProceed
     return
 end
-
 
 % Get the list of variables from the base workspace
 vars = evalin('base', 'who');
@@ -23,13 +24,18 @@ if ok
     I = evalin('base', selectedVar); % varValue
     name = ['-WSvar-',selectedVar];
     fullPath = ['< WorkSpace variable: ', selectedVar, ' >'];
+    
     % Display the variable name and value (or process as needed) -DEBUG-
-    disp(['Variable: ' selectedVar]);
-    %disp(I);
+    if dmGEL.Constants.DebugMode
+        disp(['Variable: ' selectedVar]);
+        %disp(I);
+    end
     
     obj.importImg(I, name, fullPath);
 else
-    disp('No variables selected.');
+    if dmGEL.Constants.DebugMode
+        disp('No variables selected.');
+    end
     return
 end
 end

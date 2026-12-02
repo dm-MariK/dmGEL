@@ -16,15 +16,23 @@ else
     % Handle the user's choice
     switch choice
         case 'Save'
-            disp('User selected "Save"');
+            if dmGEL.Constants.DebugMode
+                disp('User selected "Save"');
+            end
             doProceed = obj.saveSession;
         case 'Do Not Save'
-            disp('User selected "Do Not Save"');
+            if dmGEL.Constants.DebugMode
+                disp('User selected "Do Not Save"');
+            end
             doProceed = true;
-            disp(' ++ gelui : checkSaveSession : doProceed:');
-            disp(doProceed)
+            if dmGEL.Constants.DebugMode
+                disp(' ++ gelui : checkSaveSession : doProceed:');
+                disp(doProceed)
+            end
         case 'Cancel'
-            disp('User selected "Cancel"');
+            if dmGEL.Constants.DebugMode
+                disp('User selected "Cancel"');
+            end
             doProceed = false;
     end
 end

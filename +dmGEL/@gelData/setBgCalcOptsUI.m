@@ -644,13 +644,15 @@ updUI;
     end
 
 % 'Apply' btn callback
-    function applyBtnPushed(~, ~) % <--------------------------------------------------------- REMOVE DEBUG MSGs !!!
+    function applyBtnPushed(~, ~)
         % for debug propose ...
-        disp(defaultFcn);
-        disp(fcn);
-        disp(defaultFcnArgs);
-        disp(fcnArgs);
-        disp(' -------------------------------------------------------- ')
+        if dmGEL.Constants.DebugMode
+            disp(defaultFcn);
+            disp(fcn);
+            disp(defaultFcnArgs);
+            disp(fcnArgs);
+            disp(' -------------------------------------------------------- ')
+        end
 
         % Set the obj's properties
         obj.BGcalcFcn = fcn;

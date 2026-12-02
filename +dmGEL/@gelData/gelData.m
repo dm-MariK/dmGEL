@@ -88,7 +88,9 @@ classdef gelData < handle
         % * Accepts 'Hgelui' as input or generates new gelui figure 
         %   if 'Hgelui' is not passed. 
         function obj = gelData(h_gelui)
-            disp('gelDATA : Class Constructor is called');
+            if dmGEL.Constants.DebugMode
+                disp('gelDATA : Class Constructor is called');
+            end
             if nargin > 0
                 % ... if called by gelui
                 obj.Hgelui = h_gelui;
@@ -200,7 +202,9 @@ classdef gelData < handle
         %% Method to mark the session as modified
         function setModified(obj)
             obj.IsSaved = false;
-            disp('gelDATA : setModified() is called');
+            if dmGEL.Constants.DebugMode
+                disp('gelDATA : setModified() is called');
+            end
         end
 
         % Method to *force* mark the session as saved - 4 debug only !!!
@@ -306,8 +310,10 @@ classdef gelData < handle
         % NOTE! This method does NOT call roiPolygon : Delete method for
         % any of 'HroiArr' polygons.
         function delete(obj)
-            disp('* gelDATA : Delete method');
-            disp(['  >> gelDATA with Session name; ', obj.SessionName, ' - is being deleted']);
+            if dmGEL.Constants.DebugMode
+                disp('* gelDATA : Delete method');
+                disp(['  >> gelDATA with Session name; ', obj.SessionName, ' - is being deleted']);
+            end
         end
         % ----------------------------------------------------------------
     end %methods
@@ -315,6 +321,9 @@ classdef gelData < handle
     methods (Static)
         %% loadobj method
         function obj = loadobj(s)
+            if dmGEL.Constants.DebugMode
+                disp('gelDATA : loadobj() method is called');
+            end
             % Call Class Constructor first to generate an 'empty' obj.
             obj = dmGEL.gelData;
 
@@ -322,12 +331,17 @@ classdef gelData < handle
             
             % Parse the input 's'.
             if isstruct(s)
-                disp('s is struct')
+                if dmGEL.Constants.DebugMode
+                    disp('DATA to be loaded is struct')
+                end
                 obj.loadSavedData(s)
             else
                 % Try if 's' is already constructed class object
                 try
-                    class(s)
+                    if dmGEL.Constants.DebugMode
+                        disp('DATA to be loaded is:')
+                        class(s)
+                    end
                     dataStruct = s.saveobj;
                     obj.loadSavedData(dataStruct);
                 catch ME

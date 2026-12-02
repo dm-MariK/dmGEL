@@ -1,5 +1,7 @@
 function loadSession(obj)
-disp('File -> Load Session')
+if dmGEL.Constants.DebugMode
+    disp('File -> Load Session')
+end
 
 doProceed = obj.checkSaveSession;
 if ~ doProceed
@@ -15,13 +17,15 @@ filters = {'*.dmgel.mat', 'dmGEL Saved Session Mat-Files (*.dmgel.mat)'; ...
 
 % Check if the user made a selection
 if isequal(fileName, 0)
-    disp('User canceled the file selection.');
+    if dmGEL.Constants.DebugMode
+        disp('User canceled the file selection.');
+    end
     return
 else
     selectedFile = fullfile(filePath, fileName);
-    %
-    disp(['User selected: ', selectedFile]);
-    %
+    if dmGEL.Constants.DebugMode
+        disp(['User selected: ', selectedFile]);
+    end
     try
         s = load(selectedFile, '-mat');
         obj.GelDataObj.loadSavedData(s);

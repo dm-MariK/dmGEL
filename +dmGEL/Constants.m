@@ -3,7 +3,8 @@ classdef Constants
     properties (Constant)
         %% Package-wide Constants ----------------------------------------
         % Whether to disp debug messages
-        DebugMode = true; % now have no sense
+        %DebugMode = true;
+        DebugMode = false;
 
         %% gelui specific Constants --------------------------------------
         % The initial Figure's Position:

@@ -1,0 +1,31 @@
+2026-12-02 Version 0.9.0
+
+1) dmGEL.Constants.DebugMode now actually works
+All debug disp('...') messages are now inside `if dmGEL.Constants.DebugMode` block.
+
+2) +dmGEL/@gelui/setDispImgIntProfiles.bac is removed since it is no longer in use.
+
+3) +dmGEL/Constants.m :
+set DebugMode = false;
+
+Files modified:
+modified:      +dmGEL/@gelData/gelData.m
+modified:      +dmGEL/@gelData/setBgCalcOptsUI.m
+modified:      +dmGEL/@gelData/setNoiseFiltOptsUI.m
+modified:      +dmGEL/@gelui/checkSaveSession.m
+modified:      +dmGEL/@gelui/clearBG.m
+modified:      +dmGEL/@gelui/clearSession.m
+modified:      +dmGEL/@gelui/filterNoise.m
+modified:      +dmGEL/@gelui/gelui.m
+modified:      +dmGEL/@gelui/importFile.m
+modified:      +dmGEL/@gelui/importWorkSpace.m
+modified:      +dmGEL/@gelui/invertColors.m
+modified:      +dmGEL/@gelui/loadSession.m
+modified:      +dmGEL/@gelui/newSelection.m
+modified:      +dmGEL/@gelui/saveSession.m
+REMOVED:       +dmGEL/@gelui/setDispImgIntProfiles.bac
+modified:      +dmGEL/@gelui/setFileCollectDataTo.m
+modified:      +dmGEL/@improfPlotUI/exportProfiles.m
+modified:      +dmGEL/@improfPlotUI/improfPlotUI.m
+modified:      +dmGEL/Constants.m
+modified:      +dmGEL/roiPolygon.m

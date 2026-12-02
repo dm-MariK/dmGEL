@@ -575,7 +575,9 @@ classdef gelui < matlab.mixin.SetGet
        
         %% Delete method
         function delete(obj)
-            disp('+ gelui : Delete method');
+            if dmGEL.Constants.DebugMode
+                disp('+ gelui : Delete method');
+            end
             % Delete the associated improfPlotUI Object
             if ~isempty(obj.HimprofPlotUI)
                 delete(obj.HimprofPlotUI)
@@ -592,7 +594,9 @@ classdef gelui < matlab.mixin.SetGet
         %% The Figure's 'DeleteFcn'
         % function methodName(obj,src,eventData)
         function figDeleteFcn(obj, ~, ~)
-            disp(' ++ gelui : figDeleteFcn');
+            if dmGEL.Constants.DebugMode
+                disp(' ++ gelui : figDeleteFcn');
+            end
             delete(obj);
         end % figDeleteFcn()
         
@@ -603,10 +607,14 @@ classdef gelui < matlab.mixin.SetGet
         
         %% Figure's Close Request Function ('CloseRequestFcn')
         function figCloseRequestFcn(obj, ~, ~)
-            disp('File -> Exit || Close the Window');
+            if dmGEL.Constants.DebugMode
+                disp('File -> Exit || Close the Window');
+            end
             doProceed = obj.checkSaveSession;
-            disp(' ++ gelui : figCloseRequestFcn : doProceed:');
-            disp(doProceed)
+            if dmGEL.Constants.DebugMode
+                disp(' ++ gelui : figCloseRequestFcn : doProceed:');
+                disp(doProceed)
+            end
             if doProceed
                 delete(obj.hFig);
             end

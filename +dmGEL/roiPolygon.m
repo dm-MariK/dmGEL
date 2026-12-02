@@ -152,11 +152,13 @@ classdef roiPolygon < impoly
                 'Separator', 'on', ...
                 'Callback', @(varargin) obj.calcBG);
             % * add 'Test Selection' context menu item % <-- Hide it later
-            bodyTestSelItem = uimenu(bodyCmenu, ...
-                'Label', 'Test Selection', ...
-                'Tag', sprintf('%s cmenu item', lower('Test Selection')), ...
-                'Separator', 'on', ...
-                'Callback', @(varargin) obj.testStrElSz); % <-------------- For debug and test only !!!
+            if dmGEL.Constants.DebugMode
+                bodyTestSelItem = uimenu(bodyCmenu, ...
+                    'Label', 'Test Selection', ...
+                    'Tag', sprintf('%s cmenu item', lower('Test Selection')), ...
+                    'Separator', 'on', ...
+                    'Callback', @(varargin) obj.testStrElSz); % <-------------- For debug and test only !!!
+            end
             % * add 'Cancel' context menu item (and 'ESC' key callback)
             % We do not need this since we set the roiPolygon 'Deletable' !
             %uimenu(bodyCmenu, ...
@@ -165,12 +167,21 @@ classdef roiPolygon < impoly
             %       'Callback', @(varargin) obj.delete);
 
             % Modify order of the Body context menu items.
-            bodyCmenuChildren = get(bodyCmenu, 'Children');
-            bodyOtherIdx = ~ismember(bodyCmenuChildren, ...
-                [bodyGetIntItem, bodyUse2BGCalcItem, bodyTestSelItem]);
-            bodyOtherItems = bodyCmenuChildren(bodyOtherIdx);
-            bodyCmenuChildren = [bodyTestSelItem, bodyOtherItems', ...
-                bodyUse2BGCalcItem, bodyGetIntItem];
+            if dmGEL.Constants.DebugMode
+                bodyCmenuChildren = get(bodyCmenu, 'Children');
+                bodyOtherIdx = ~ismember(bodyCmenuChildren, ...
+                    [bodyGetIntItem, bodyUse2BGCalcItem, bodyTestSelItem]);
+                bodyOtherItems = bodyCmenuChildren(bodyOtherIdx);
+                bodyCmenuChildren = [bodyTestSelItem, bodyOtherItems', ...
+                    bodyUse2BGCalcItem, bodyGetIntItem];
+            else
+                bodyCmenuChildren = get(bodyCmenu, 'Children');
+                bodyOtherIdx = ~ismember(bodyCmenuChildren, ...
+                    [bodyGetIntItem, bodyUse2BGCalcItem]);
+                bodyOtherItems = bodyCmenuChildren(bodyOtherIdx);
+                bodyCmenuChildren = [bodyOtherItems', ...
+                    bodyUse2BGCalcItem, bodyGetIntItem];
+            end
             set(bodyCmenu, 'Children', bodyCmenuChildren);
             % -------------------------------------------------------
 
@@ -207,22 +218,34 @@ classdef roiPolygon < impoly
                 'Tag', sprintf('%s cmenu item', lower('Use to Calc. BG')), ...
                 'Separator', 'off', ...
                 'Callback', @(varargin) obj.calcBG);
-            % * add 'Test Selection' context menu item % <-- Hide it later
-            vertexTestSelItem = uimenu(vertexCmenu, ...
-                'Label', 'Test Selection', ...
-                'Tag', sprintf('%s cmenu item', lower('Test Selection')), ...
-                'Separator', 'on', ...
-                'Callback', @(varargin) obj.testStrElSz); % <------------- For debug and test only !!!
+            % * add 'Test Selection' context menu item 
+            % <-- Hide it later if dmGEL.Constants.DebugMode == false
+            if dmGEL.Constants.DebugMode
+                vertexTestSelItem = uimenu(vertexCmenu, ...
+                    'Label', 'Test Selection', ...
+                    'Tag', sprintf('%s cmenu item', lower('Test Selection')), ...
+                    'Separator', 'on', ...
+                    'Callback', @(varargin) obj.testStrElSz); % <------------- For debug and test only !!!
+            end
             
             % Modify order of the Vertex context menu items.
-            vertexCmenuChildren = get(vertexCmenu, 'Children');
-            vertexOtherIdx = ~ismember(vertexCmenuChildren, ...
-                [deleteVertexItem, vertexGetIntItem, ...
-                vertexUse2BGCalcItem, vertexTestSelItem]);
-            vertexOtherItems = vertexCmenuChildren(vertexOtherIdx);
-            
-            vertexCmenuChildren = [vertexTestSelItem, vertexOtherItems', ...
-                vertexUse2BGCalcItem, vertexGetIntItem, deleteVertexItem];
+            if dmGEL.Constants.DebugMode
+                vertexCmenuChildren = get(vertexCmenu, 'Children');
+                vertexOtherIdx = ~ismember(vertexCmenuChildren, ...
+                    [deleteVertexItem, vertexGetIntItem, ...
+                    vertexUse2BGCalcItem, vertexTestSelItem]);
+                vertexOtherItems = vertexCmenuChildren(vertexOtherIdx);
+                vertexCmenuChildren = [vertexTestSelItem, vertexOtherItems', ...
+                    vertexUse2BGCalcItem, vertexGetIntItem, deleteVertexItem];
+            else
+                vertexCmenuChildren = get(vertexCmenu, 'Children');
+                vertexOtherIdx = ~ismember(vertexCmenuChildren, ...
+                    [deleteVertexItem, vertexGetIntItem, ...
+                    vertexUse2BGCalcItem]);
+                vertexOtherItems = vertexCmenuChildren(vertexOtherIdx);
+                vertexCmenuChildren = [vertexOtherItems', ...
+                    vertexUse2BGCalcItem, vertexGetIntItem, deleteVertexItem];
+            end
             set(vertexCmenu, 'Children', vertexCmenuChildren);
             
         end % cofigCmenus()
@@ -284,14 +307,18 @@ classdef roiPolygon < impoly
         
         %% ROI object change Position Callback
         function newPosCback(obj)
-            disp('roiPolygon : Vertex position has been modified');
+            if dmGEL.Constants.DebugMode
+                disp('roiPolygon : Vertex position has been modified');
+            end
             obj.hGELUI.GelDataObj.setModified;
             obj.markSelected(false);
         end
         
         %% Delete method
         function delete(obj)
-            disp('  --> roiPolygon : Delete method');
+            if dmGEL.Constants.DebugMode
+                disp('  --> roiPolygon : Delete method');
+            end
             if ~isvalid(obj.hGELUI)
                 delete@impoly(obj);
                 return

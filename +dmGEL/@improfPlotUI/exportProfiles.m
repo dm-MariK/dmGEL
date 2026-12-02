@@ -1,6 +1,8 @@
 function exportProfiles(obj)
 
-disp(' >>> improfPlotUI : DATA ---> Export Intensity Profiles')
+if dmGEL.Constants.DebugMode
+    disp(' >>> improfPlotUI : DATA ---> Export Intensity Profiles')
+end
 
 filter = {'*.DAT;*.dat', 'DAT-files (*.DAT,*.dat)'; ...
         '*.CSV;*.csv', 'Comma Separated Values (*.CSV,*.csv)'; ...

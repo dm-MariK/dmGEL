@@ -1,5 +1,7 @@
 function importFile(obj)
-disp('File -> Import Image -> From file');
+if dmGEL.Constants.DebugMode
+    disp('File -> Import Image -> From file');
+end
 
 doProceed = obj.checkSaveSession;
 if ~ doProceed
@@ -15,7 +17,9 @@ filters = {'*.tiff;*.tif;*.jpg;*.jpeg;*.png;*.bmp', 'Image Files (*.tiff, *.tif,
 
 % Check if the user made a selection
 if isequal(fileName, 0)
-    disp('User canceled the file selection.');
+    if dmGEL.Constants.DebugMode
+        disp('User canceled the file selection.');
+    end
     return
 else
     % add try-catch block !!!
@@ -23,7 +27,9 @@ else
     I = imread(selectedFile);
     obj.importImg(I, fileName, selectedFile);
     %
-    disp(['User selected: ', selectedFile]);
+    if dmGEL.Constants.DebugMode
+        disp(['User selected: ', selectedFile]);
+    end
 end
 
 end

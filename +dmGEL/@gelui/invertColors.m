@@ -1,5 +1,7 @@
 function invertColors(obj)
-disp('Image -> Invert Colors');
+if dmGEL.Constants.DebugMode
+    disp('Image -> Invert Colors');
+end
 
 obj.GelDataObj.invertImg;
 % adjust img 'layer' selection under View uimenu!

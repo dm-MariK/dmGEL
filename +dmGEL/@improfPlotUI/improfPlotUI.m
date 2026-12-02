@@ -258,7 +258,9 @@ classdef  improfPlotUI < matlab.mixin.SetGet
        
         %% Delete method
         function delete(obj)
-            disp(' >>> improfPlotUI : Delete method');
+            if dmGEL.Constants.DebugMode
+                disp(' >>> improfPlotUI : Delete method');
+            end
             % Disconnect from the related gelui obj 
             % (without modifying the uimenu)
             obj.Hgelui.HimprofPlotUI = [];
@@ -273,7 +275,9 @@ classdef  improfPlotUI < matlab.mixin.SetGet
         %% The Figure's 'DeleteFcn'
         % function methodName(obj,src,eventData)
         function figDeleteFcn(obj, ~, ~)
-            disp(' >>> improfPlotUI : figDeleteFcn');
+            if dmGEL.Constants.DebugMode
+                disp(' >>> improfPlotUI : figDeleteFcn');
+            end
             delete(obj);
         end % figDeleteFcn()
         
@@ -297,7 +301,9 @@ classdef  improfPlotUI < matlab.mixin.SetGet
         % * and delete its Item that has called this method
         function disconnectGELUI(obj)
             %HimprofPlotUI
-            disp(' >>> improfPlotUI : |-> ! Preserve me ! <-| ---> Preserve me!')
+            if dmGEL.Constants.DebugMode
+                disp(' >>> improfPlotUI : |-> ! Preserve me ! <-| ---> Preserve me!')
+            end
             obj.Hgelui.HimprofPlotUI = [];
             obj.Hgelui = [];
             set(obj.hPreserveMenu, 'Enable', 'off');
@@ -340,6 +346,9 @@ classdef  improfPlotUI < matlab.mixin.SetGet
         %% loadobj method
         function obj = loadobj(s)
             % Call Class Constructor first to generate an 'empty' obj.
+            if dmGEL.Constants.DebugMode
+                disp(' >>> improfPlotUI : loadobj() method');
+            end
             obj = dmGEL.improfPlotUI;
 
             % Saved improfPlotUI obj is ALWAYS disconnected from gelui.
@@ -349,12 +358,17 @@ classdef  improfPlotUI < matlab.mixin.SetGet
 
             % Parse the input 's'.
             if isstruct(s)
-                disp('s is struct')
+                if dmGEL.Constants.DebugMode
+                    disp(' >>> improfPlotUI : loadobj() : DATA to be loaded is struct')
+                end
                 obj.loadData(s)
             else
                 % Try if 's' is already constructed class object
                 try
-                    class(s)
+                    if dmGEL.Constants.DebugMode
+                        disp(' >>> improfPlotUI : loadobj() : DATA to be loaded is:')
+                        class(s)
+                    end
                     dataStruct = s.saveobj;
                     obj.loadData(dataStruct);
                 catch ME

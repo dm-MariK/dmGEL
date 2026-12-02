@@ -9,7 +9,9 @@ function filterNoise(obj)
 %
 %         |Apply|  |Cancel|  |More options...|
 
-disp('Image -> Filter Noise');
+if dmGEL.Constants.DebugMode
+    disp('Image -> Filter Noise');
+end
 %% Set up the ui sizing: -------------------------------------------------
 f_w = 500; % figure's width
 ckb_l = 30;  % left of checkbox and radiobuttons

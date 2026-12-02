@@ -1,5 +1,7 @@
 function clearBG(obj)
-disp('Image -> Clear BackGround Calculation');
+if dmGEL.Constants.DebugMode
+    disp('Image -> Clear BackGround Calculation');
+end
 
 if isempty(obj.GelDataObj.ImgBackGround) % nothing to do
     return

@@ -12,7 +12,9 @@ function clearSession(obj)
 %       |Continue|                 |Cancel|
 %
 
-disp('File -> Clear Session')
+if dmGEL.Constants.DebugMode
+    disp('File -> Clear Session')
+end
 %% Set up the ui sizing: -------------------------------------------------
 % * horizontal:
 f_w = 502; %520; % FIGURE's width

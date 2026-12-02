@@ -1,7 +1,9 @@
 function doProceed = saveSession(obj)
 % Realize file-save-dlg and call saveobj() method of gelData object.
 
-disp('File -> Save Session')
+if dmGEL.Constants.DebugMode
+    disp('File -> Save Session')
+end
 
 doProceed = false;
 
@@ -15,13 +17,15 @@ header = 'Select a file to save this session to';
 
 % Try to save
 if isequal(fname, 0)
-    disp('User canceled saving session.');
+    if dmGEL.Constants.DebugMode
+        disp('User canceled saving session.');
+    end
     return
 else
     selectedFile = fullfile(fpath, fname);
-    %
-    disp(['User will save session to: ', selectedFile]);
-    %
+    if dmGEL.Constants.DebugMode
+        disp(['User will save session to: ', selectedFile]);
+    end
     try
         s = obj.GelDataObj.saveobj;
         save(selectedFile, '-struct', 's', '-mat');

@@ -1,5 +1,7 @@
 function newSelection(obj)
-disp('New Selection!')
+if dmGEL.Constants.DebugMode
+    disp('New Selection!')
+end
 
 %obj.GelDataObj = dmGEL.gelData(obj);
 %hPoly_01 = dmGEL.roiPolygon(hUI.hAxes);

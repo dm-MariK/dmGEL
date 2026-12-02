@@ -10,7 +10,9 @@ function setFileCollectDataTo(obj, src, ~)
 %         2) set 'CollectDataToFile' property to true.
 %         3) set 'FileToCollectDataTo' property using uiputfile()'s output.
 
-disp('File -> Collect data to file ...');
+if dmGEL.Constants.DebugMode
+    disp('File -> Collect data to file ...');
+end
 
 if strcmpi(get(src, 'Checked'), 'on')
     set(src, 'Checked', 'off');
