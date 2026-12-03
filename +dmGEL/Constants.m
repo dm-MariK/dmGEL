@@ -122,12 +122,12 @@ classdef Constants
         
         %   BG = dmGEL.bgRectImopen(I, roi_pixel_pos, xMult, yMult)
         % xMult and yMult are horizontal (along X-axis) and vertical (along
-        % Y-axis) multipliers, respectively. Scalars. Both are preset to 2. 
-        % FOR PERFECT BACKGROUND CALCULATION STREL (for morphologically
-        % image opening) MUST BE 2-TIMES BIGGER IN IT'S WIDTH AND 2-TIMES
-        % BIGGER IN IT'S HEIGHT THAN THE BIGGEST BAND ON THE GELL IMAGE !!!
+        % Y-axis) multipliers, respectively. Scalars. Both are preset to 1.2. 
+        % FOR PERFECT BACKGROUND CALCULATION, STREL (for morphologically
+        % image opening) MUST BE BIGGER BOTH IN IT'S WIDTH AND IN IT'S HEIGHT 
+        % THAN THE BIGGEST BAND ON THE GELL IMAGE !!!
         DefaultBGcalcFcn = @dmGEL.bgRectImopen;
-        DefaultBGcalcFcnArgs = {2, 2};
+        DefaultBGcalcFcnArgs = {1.2, 1.2};
 
     end
 end
