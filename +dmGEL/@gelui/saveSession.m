@@ -8,7 +8,7 @@ end
 doProceed = false;
 
 % Define the filter and dlg header
-filters = {'*.dmgel.mat', 'dmGEL Saved Session Mat-Files (*.dmgel.mat)'; ...
+filters = {'*.dmgelmat', 'dmGEL Saved Session Mat-Files (*.dmgelmat)'; ...
     '*.mat', 'MATLAB Mat-Files (*.mat)'
     '*.*', 'All Files (*.*)'};
 header = 'Select a file to save this session to';

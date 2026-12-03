@@ -9,7 +9,7 @@ if ~ doProceed
 end
 
 % Define the filter options
-filters = {'*.dmgel.mat', 'dmGEL Saved Session Mat-Files (*.dmgel.mat)'; ...
+filters = {'*.dmgelmat', 'dmGEL Saved Session Mat-Files (*.dmgelmat)'; ...
     '*.mat', 'MATLAB Mat-Files (*.mat)'
     '*.*', 'All Files (*.*)'};
 % Open the file selection dialog

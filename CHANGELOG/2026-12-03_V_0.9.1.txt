@@ -1,0 +1,17 @@
+2026-12-03 Version 0.9.1
+
+Bugs fixed:
+1) File extension auto-append DOES not work correctly if 2 case mode are present, like '*.CSV, *.csv'!
+Correct format must be like these:
+'*.dat', 'DAT-files (*.dat)'
+'*.mat', 'MATLAB Mat-Files (*.mat)'
+
+2) '*.mat' woks fine, while '*.dmgel.mat' DOES NOT !!! Double extension does not work.
+Extension is changed to '*.dmgelmat'
+
+Files modified:
+modified:      +dmGEL/@gelui/setFileCollectDataTo.m
+modified:      +dmGEL/@improfPlotUI/exportProfiles.m
+
+modified:      +dmGEL/@gelui/loadSession.m
+modified:      +dmGEL/@gelui/saveSession.m
