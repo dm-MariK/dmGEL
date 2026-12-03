@@ -1,0 +1,5 @@
+2026-12-03 Version 0.9.3
+
+Added disp short info message how to access the Session internals on `dmGELQUANTtool` start.
+
+modified:      dmGELQUANTtool.m
