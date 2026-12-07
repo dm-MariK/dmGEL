@@ -732,7 +732,7 @@ classdef settingsUI1 < matlab.mixin.SetGet
             obj.updUIvals;
         end %rbCallback
 
-        %% Callback for 'Use default multipliers' Checkbox
+        %% Callback for 'Use default ...' Checkbox
         function useDfltCkbCallback(obj, src, ~)
             if get(src, 'Value') %== true % the Checkbox is checked
                 % Disable x/yEdits and 'Use same x and y' Checkbox
@@ -770,138 +770,136 @@ classdef settingsUI1 < matlab.mixin.SetGet
 
         %% Callback for <LEFT>Edt
         function leftEdtCallback(obj ,src, ~)
-        str = get(src, 'String'); % <---------------------------------------------------------------- STOPPED HERE 
-        val = str2num(str);
-        if isscalar(val) % ~isempty ... isscalar([]) is false
-            set(src, 'String', num2str(val));
-            set(src, 'BackgroundColor', [1 1 1]); % white BG for the Edit 
-            set(xTxt, 'ForegroundColor', [0 0 0]); % black font color for the xTxt
-            set(applyBtn, 'Enable', 'on'); % re-enable 'Apply' btn
-            fcnArgs{1}(2) = val;
-            if get(useSameCkb, 'Value') %==true %'Use same x and y' checked
-                set(yEdt, 'String', num2str(val));
-                fcnArgs{1}(1) = val;
-                set(yEdt, 'BackgroundColor', [1 1 1]); % white BG for the yEdit 
-                set(yTxt, 'ForegroundColor', [0 0 0]); % black font color for the yTxt
+            str = get(src, 'String');
+            val = str2num(str);
+            if isscalar(val) % ~isempty ... isscalar([]) is false
+                set(src, 'String', num2str(val));
+                set(src, 'BackgroundColor', [1 1 1]); % white BG for the Edit 
+                set(obj.hLEFT_Txt, 'ForegroundColor', [0 0 0]); % black font color for the xTxt
+                set(obj.hApplyBtn, 'Enable', 'on'); % re-enable 'Apply' btn
+                obj.fcnArgs{1}(obj.LEFT_ARG_IDX) = val;
+                if get(obj.hUseSameCkb, 'Value') %==true %'Use same x and y' checked
+                    set(obj.hRIGHT_Edt, 'String', num2str(val));
+                    obj.fcnArgs{1}(obj.RIGHT_ARG_IDX) = val;
+                    set(obj.hRIGHT_Edt, 'BackgroundColor', [1 1 1]); % white BG for the yEdit 
+                    set(obj.hRIGHT_Txt, 'ForegroundColor', [0 0 0]); % black font color for the yTxt
+                end
+                fcnArgsStr = dmGEL.dmAUX.cellArrayToString(obj.fcnArgs);
+                set(obj.hUsrFcnArgsEdt, 'String', fcnArgsStr);
+                
+            else % wrong value is passed
+                set(src, 'BackgroundColor', hsv2rgb([0.04, 0.15, 1])); % light red
+                set(obj.hLEFT_Txt, 'ForegroundColor', [1 0 0]); % red font color for the xTxt
+                set(obj.hApplyBtn, 'Enable', 'off'); % disable 'Apply' btn
             end
-            fcnArgsStr = dmGEL.dmAUX.cellArrayToString(fcnArgs);
-            set(usrFcnArgsEdt, 'String', fcnArgsStr);
+        end %leftEdtCallback
 
-        else % wrong value is passed
-            set(src, 'BackgroundColor', hsv2rgb([0.04, 0.15, 1])); % light red
-            set(xTxt, 'ForegroundColor', [1 0 0]); % red font color for the xTxt
-            set(applyBtn, 'Enable', 'off'); % disable 'Apply' btn
-        end
-        end
-
-% Callback for yEdt
-    function yEdtCallback(src, ~)
-        str = get(src, 'String');
-        val = str2num(str);
-        if isscalar(val) % ~isempty ... isscalar([]) is false
-            set(src, 'String', num2str(val));
-            set(src, 'BackgroundColor', [1 1 1]); % white BG for the Edit 
-            set(yTxt, 'ForegroundColor', [0 0 0]); % black font color for the yTxt
-            set(applyBtn, 'Enable', 'on'); % re-enable 'Apply' btn
-            fcnArgs{1}(1) = val;
-            if get(useSameCkb, 'Value') %==true %'Use same x and y' checked
-                set(xEdt, 'String', num2str(val));
-                fcnArgs{1}(2) = val;
-                set(xEdt, 'BackgroundColor', [1 1 1]); % white BG for the xEdit 
-                set(xTxt, 'ForegroundColor', [0 0 0]); % black font color for the xTxt
+        %% Callback for <RIGHT>Edt
+        function rightEdtCallback(obj, src, ~) % <---------------------------------------------------------------- STOPPED HERE 
+            str = get(src, 'String');
+            val = str2num(str);
+            if isscalar(val) % ~isempty ... isscalar([]) is false
+                set(src, 'String', num2str(val));
+                set(src, 'BackgroundColor', [1 1 1]); % white BG for the Edit 
+                set(obj.hRIGHT_Txt, 'ForegroundColor', [0 0 0]); % black font color for the yTxt
+                set(obj.hApplyBtn, 'Enable', 'on'); % re-enable 'Apply' btn
+                obj.fcnArgs{1}(obj.RIGHT_ARG_IDX) = val;
+                if get(obj.hUseSameCkb, 'Value') %==true %'Use same x and y' checked
+                    set(obj.hLEFT_Edt, 'String', num2str(val));
+                    obj.fcnArgs{1}(obj.LEFT_ARG_IDX) = val;
+                    set(obj.hLEFT_Edt, 'BackgroundColor', [1 1 1]); % white BG for the xEdit 
+                    set(obj.hLEFT_Txt, 'ForegroundColor', [0 0 0]); % black font color for the xTxt
+                end
+                fcnArgsStr = dmGEL.dmAUX.cellArrayToString(obj.fcnArgs);
+                set(obj.hUsrFcnArgsEdt, 'String', fcnArgsStr);
+                
+            else % wrong value is passed
+                set(src, 'BackgroundColor', hsv2rgb([0.04, 0.15, 1])); % light red
+                set(obj.hRIGHT_Txt, 'ForegroundColor', [1 0 0]); % red font color for the yTxt
+                set(obj.hApplyBtn, 'Enable', 'off'); % disable 'Apply' btn
             end
-            fcnArgsStr = dmGEL.dmAUX.cellArrayToString(fcnArgs);
-            set(usrFcnArgsEdt, 'String', fcnArgsStr);
+        end %rightEdtCallback
 
-        else % wrong value is passed
-            set(src, 'BackgroundColor', hsv2rgb([0.04, 0.15, 1])); % light red
-            set(yTxt, 'ForegroundColor', [1 0 0]); % red font color for the yTxt
-            set(applyBtn, 'Enable', 'off'); % disable 'Apply' btn
-        end
-    end
-
-% Callback for 'Use same x and y' Checkbox
-    function useSameCkbCallback(src, ~)
-        if get(src, 'Value') %==true %'Use same x and y' checked
-            xStr = get(xEdt, 'String');
-            yStr = get(yEdt, 'String');
-            xVal = str2num(xStr);
-            yVal = str2num(yStr);
-            % If xVal is correct use it to update yVal and make yVal
-            % correct. Existing yVal is ignored and being overwritten.
-            if isscalar(xVal)
-                set(yEdt, 'String', num2str(xVal));
-                fcnArgs{1}(1) = xVal;
-                set(yEdt, 'BackgroundColor', [1 1 1]); % white BG for the yEdit 
-                set(yTxt, 'ForegroundColor', [0 0 0]); % black font color for the yTxt
-                fcnArgsStr = dmGEL.dmAUX.cellArrayToString(fcnArgs);
-                set(usrFcnArgsEdt, 'String', fcnArgsStr);
-                set(applyBtn, 'Enable', 'on'); % re-enable 'Apply' btn
-                return;
-
-            elseif isscalar(yVal)
-            % If xVal is NOT correct try to use yVal. If yVal is correct
-            % use it to update xVal and make xVal correct.
-                set(xEdt, 'String', num2str(yVal));
-                fcnArgs{1}(2) = yVal;
-                set(xEdt, 'BackgroundColor', [1 1 1]); % white BG for the yEdit 
-                set(xTxt, 'ForegroundColor', [0 0 0]); % black font color for the yTxt
-                fcnArgsStr = dmGEL.dmAUX.cellArrayToString(fcnArgs);
-                set(usrFcnArgsEdt, 'String', fcnArgsStr);
-                set(applyBtn, 'Enable', 'on'); % re-enable 'Apply' btn
+        %% Callback for 'Use same x and y' Checkbox
+        function useSameCkbCallback(obj, src, ~)
+            if get(src, 'Value') %==true %'Use same x and y' checked
+                LEFT_Str = get(obj.hLEFT_Edt, 'String');
+                RIGHT_Str = get(obj.hRIGHT_Edt, 'String');
+                LEFT_Val = str2num(LEFT_Str);
+                RIGHT_Val = str2num(RIGHT_Str);
+                % If LEFT_Val is correct use it to update RIGHT_Val and make 
+                % RIGHT_Val correct. Existing RIGHT_Val is ignored and being 
+                % overwritten.
+                if isscalar(LEFT_Val)
+                    set(obj.hRIGHT_Edt, 'String', num2str(LEFT_Val));
+                    obj.fcnArgs{1}(obj.RIGHT_ARG_IDX) = LEFT_Val;
+                    set(obj.hRIGHT_Edt, 'BackgroundColor', [1 1 1]); % white BG for the yEdit 
+                    set(obj.hRIGHT_Txt, 'ForegroundColor', [0 0 0]); % black font color for the yTxt
+                    fcnArgsStr = dmGEL.dmAUX.cellArrayToString(obj.fcnArgs);
+                    set(obj.hUsrFcnArgsEdt, 'String', fcnArgsStr);
+                    set(obj.hApplyBtn, 'Enable', 'on'); % re-enable 'Apply' btn
+                    return;
+                elseif isscalar(RIGHT_Val)
+                    % If LEFT_Val is NOT correct, try to use RIGHT_Val. 
+                    % If RIGHT_Val is correct use it to update LEFT_Val 
+                    % and make LEFT_Val correct.
+                    set(obj.hLEFT_Edt, 'String', num2str(RIGHT_Val));
+                    obj.fcnArgs{1}(obj.LEFT_ARG_IDX) = RIGHT_Val;
+                    set(obj.hLEFT_Edt, 'BackgroundColor', [1 1 1]); % white BG for the yEdit 
+                    set(obj.hLEFT_Txt, 'ForegroundColor', [0 0 0]); % black font color for the yTxt
+                    fcnArgsStr = dmGEL.dmAUX.cellArrayToString(obj.fcnArgs);
+                    set(obj.hUsrFcnArgsEdt, 'String', fcnArgsStr);
+                    set(obj.hApplyBtn, 'Enable', 'on'); % re-enable 'Apply' btn
+                end
             end
-        end
-    end
+        end %useSameCkbCallback
 
-% Callback for 'User's fcn' Edit
-    function usrFcnEdtCallback(src, ~)
-        str = get(src, 'String');
-        try
-            fcn = str2func(str);
-            set(src, 'String', func2str(fcn));
-            set(src, 'BackgroundColor', [1 1 1]); % white BG for the Edit 
-            set(usrFcnTxt, 'ForegroundColor', [0 0 0]); % black font color for its Txt label
-            set(applyBtn, 'Enable', 'on'); % re-enable 'Apply' btn
-        catch
-            set(src, 'BackgroundColor', hsv2rgb([0.04, 0.15, 1])); % light red
-            set(usrFcnTxt, 'ForegroundColor', [1 0 0]); % red font color for its Txt label
-            set(applyBtn, 'Enable', 'off'); % disable 'Apply' btn
-        end
-    end
+        %% Callback for 'User's fcn' Edit
+        function usrFcnEdtCallback(obj, src, ~)
+            str = get(src, 'String');
+            try
+                obj.fcn = str2func(str);
+                set(src, 'String', func2str(obj.fcn));
+                set(src, 'BackgroundColor', [1 1 1]); % white BG for the Edit 
+                set(obj.hUsrFcnTxt, 'ForegroundColor', [0 0 0]); % black font color for its Txt label
+                set(obj.hApplyBtn, 'Enable', 'on'); % re-enable 'Apply' btn
+            catch
+                set(src, 'BackgroundColor', hsv2rgb([0.04, 0.15, 1])); % light red
+                set(obj.hUsrFcnTxt, 'ForegroundColor', [1 0 0]); % red font color for its Txt label
+                set(obj.hApplyBtn, 'Enable', 'off'); % disable 'Apply' btn
+            end
+        end %usrFcnEdtCallback
 
-% Callback for 'User's fcn Args' Edit
-    function usrFcnArgsEdtCallback(src, ~)
-        str = get(src, 'String');
-        if isempty(str)
-            fcnArgs = {};
-            set(src, 'BackgroundColor', [1 1 1]); % white BG for the Edit 
-            set(usrFcnArgsTxt, 'ForegroundColor', [0 0 0]); % black font color for its Txt label
-            set(applyBtn, 'Enable', 'on'); % re-enable 'Apply' btn
-            return
-        end
+        %% Callback for 'User's fcn Args' Edit
+        function usrFcnArgsEdtCallback(obj, src, ~)
+            str = get(src, 'String');
+            if isempty(str)
+                obj.fcnArgs = {};
+                set(src, 'BackgroundColor', [1 1 1]); % white BG for the Edit 
+                set(obj.hUsrFcnArgsTxt, 'ForegroundColor', [0 0 0]); % black font color for its Txt label
+                set(obj.hApplyBtn, 'Enable', 'on'); % re-enable 'Apply' btn
+                return
+            end
+            % The String is non-empty
+            try
+                obj.fcnArgs = eval(str);
+                fcnArgsStr = dmGEL.dmAUX.cellArrayToString(obj.fcnArgs);
+                set(obj.hUsrFcnArgsEdt, 'String', fcnArgsStr);
+                %
+                set(src, 'BackgroundColor', [1 1 1]); % white BG for the Edit 
+                set(obj.hUsrFcnArgsTxt, 'ForegroundColor', [0 0 0]); % black font color for its Txt label
+                set(obj.hApplyBtn, 'Enable', 'on'); % re-enable 'Apply' btn
+            catch
+                set(src, 'BackgroundColor', hsv2rgb([0.04, 0.15, 1])); % light red
+                set(obj.hUsrFcnArgsTxt, 'ForegroundColor', [1 0 0]); % red font color for its Txt label
+                set(obj.hApplyBtn, 'Enable', 'off'); % disable 'Apply' btn
+            end
+        end %usrFcnArgsEdtCallback
 
-        % The String is non-empty
-        try
-            fcnArgs = eval(str);
-            fcnArgsStr = dmGEL.dmAUX.cellArrayToString(fcnArgs);
-            set(usrFcnArgsEdt, 'String', fcnArgsStr);
-            %
-            set(src, 'BackgroundColor', [1 1 1]); % white BG for the Edit 
-            set(usrFcnArgsTxt, 'ForegroundColor', [0 0 0]); % black font color for its Txt label
-            set(applyBtn, 'Enable', 'on'); % re-enable 'Apply' btn
-        catch
-            set(src, 'BackgroundColor', hsv2rgb([0.04, 0.15, 1])); % light red
-            set(usrFcnArgsTxt, 'ForegroundColor', [1 0 0]); % red font color for its Txt label
-            set(applyBtn, 'Enable', 'off'); % disable 'Apply' btn
+        %% 'Cancel' btn callback
+        function cancelBtnPushed(obj, ~, ~)
+            % Close the modal dialog window
+            delete(obj.hFig);
         end
-    end
-
-% 'Cancel' btn callback
-    function cancelBtnPushed(~, ~)
-        % Close the modal dialog window
-        delete(fig);
-    end
     end %methods
-
-
 end %classdef
