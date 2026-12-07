@@ -1,6 +1,15 @@
 2026-12-?? Version 0.9.4 Under construction
 
+2026-12-05
 New files:
 +dmGEL/+dmAUX/helpdlgWithCopyOption.m
 +dmGEL/+dmAUX/makeSettingsUI1.m
 (both tested!)
+
+2026-12-07
+Renamed:
++dmGEL/+dmAUX/makeSettingsUI1.m  ---> +dmGEL/+dmAUX/makeSettingsUI1.m.v1
+
+New files:
++dmGEL/+dmAUX/makeSettingsUI1.m  (modified)
++dmGEL/settingsUI1.m  (development is started, under construction)
