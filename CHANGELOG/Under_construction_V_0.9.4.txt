@@ -13,3 +13,10 @@ Renamed:
 New files:
 +dmGEL/+dmAUX/makeSettingsUI1.m  (modified)
 +dmGEL/settingsUI1.m  (development is started, under construction)
+
+2026-12-08
+Renamed:
++dmGEL/@gelData/setNoiseFiltOptsUI.m  ---> +dmGEL/@gelData/setNoiseFiltOptsUI.bac
++dmGEL/settingsUI1.m  -- finished but not tested completely
++dmGEL/@gelData/setNoiseFiltOptsUI.m  -- new completely rewritten version, under construction
+
