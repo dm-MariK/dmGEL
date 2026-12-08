@@ -5,6 +5,7 @@ names.LEFT = 'Width'; %x
 names.LEFT_SUFFIX = '';
 names.RIGHT = 'Height'; %y
 names.RIGHT_SUFFIX = '';
+% Construct and adjust the UI:
 setUIobj = dmGEL.settingsUI1(names);
 setUIobj.DefaultFcn = dmGEL.Constants.DefaultFiltFcn;
 setUIobj.DefaultFcnArgs = dmGEL.Constants.DefaultFiltFcnArgs;
@@ -12,7 +13,25 @@ setUIobj.Fcn = obj.FiltFcn;
 setUIobj.FcnArgs = obj.FiltFcnArgs;
 setUIobj.LEFT_ARG_IDX = 2; %{[y, x]}
 setUIobj.initUI;
+% Set buttons' callbacks:
 set(setUIobj.hApplyBtn, 'Callback', @applyBtnPushed);
+set(setUIobj.hHelpDefaultBtn, 'Callback', @helpDefaultBtnPushed);
+set(setUIobj.hHelpCustomBtn, 'Callback', @helpCustomBtnPushed);
+
+% Update this modal UI position using main UI position:
+try
+    hMainUI = obj.Hgelui.hFig;
+    set(hMainUI, 'Units', 'pixels');
+    mainUI_pos = get(hMainUI, 'Position');
+    set(setUIobj.hFig, 'Units', 'pixels');
+    thisUI_pos = get(setUIobj.hFig, 'Position'); %[l, b, w, h]
+    thisUI_pos = dmGEL.dmAUX.bestModalFigPos(thisUI_pos(3), thisUI_pos(4), mainUI_pos);
+    set(setUIobj.hFig, 'Position', thisUI_pos);
+catch
+    % Do nothing; just keep original modal UI position.
+end
+
+% Make the UI visible:
 set(setUIobj.hFig, 'Visible', 'on');
 
 % Apply button Callback
@@ -38,29 +57,55 @@ set(setUIobj.hFig, 'Visible', 'on');
     end
 % -------------------------------------------------------------------------
 % String for top (default fcn) 'text' description
-defautFcnlHelpString  = strjoin({...
-    'The default noise filtering function is "J = medfilt2(I, [Y X])" from', ... 
-    'the MATLAB Image Processing Toolbox. It performs two-dimensional median', ...
-    'filtering on the input image "I". Each pixel in the output image "J"', ...
-    'contains the median value of the Y-by-X neighborhood around the', ... 
-    'corresponding pixel in "I".', ...
-    '', ...
+defautFcnlHelpString  = {...
+    'The default noise filtering function is "J = medfilt2(I, [Y X])" from'; ... 
+    'the MATLAB Image Processing Toolbox. It performs two-dimensional median'; ...
+    'filtering on the input image "I". Each pixel in the output image "J"'; ...
+    'contains the median value of the Y-by-X neighborhood around the'; ... 
+    'corresponding pixel in "I".'; ...
+    ''; ...
     '* You can adjust the neighborhood Width ("X") and Height ("Y") here.'    
-    }, newline);
+    };
 
 % String for bottom (user's fcn) 'text' description
 % ! For selected dlg sizing the text should be col 6 to col 114 <-------!!!
-botDsptTxt_str = {...
-    ' * Specify your own custom function that calculates the image BackGround. The function must be specified either', ...
-    'as a string (character vector) without quotes that represents the function''s name or as an anonymous function', ... 
-    '(starting with "@" sign). An input to this field will then be processed by the "str2func" MATLAB function to construct', ... 
-    'a function handle, ready to be executed. The function should return a filtered image and only it.', ...
-    'The 1-st input of the function (Arg1) must be an image to be filtered', ...
-    ' * Specify additional arguments to your function in the format of a cell array in the order thay should appear in', ...
-    'your function''s call, as follows: {Arg2, Arg3, Arg4} and so on. Each ArgN by itself could be of any possible format.',...
-    'An input to this field will then be processed by the "eval" MATLAB function and the result of its call is expected', ...
-    'to be a single correct cell array. Here is an example of the correct format: {''StrParam'', ''StrVal'', 7, [1, 2; 3, 4]}', ...
-    'Specify your cell array here just the same way you do it in the MATLAB Workspace, i.e. without leading and trailing' , ...
-    'quotation marks. If no additional arguments are required just leave this field empty.' ...
+customFcnlHelpString = {...
+    '\bf * Specify your own custom function that performs noise filtering. * ';
+    '\rmThe function must be specified either as an unquoted string (character '
+    'vector) representing the function''s name, or as an anonymous function ';
+    '(starting with the "@" symbol). The input to this field will then be ';
+    'processed by the "str2func" MATLAB function to construct an executable ';
+    'function handle. The function must return only the filtered image. ';
+    'The first input argument of the function (Arg1) must be the image to be ';
+    'filtered.';
+    '';
+    '\bf * Additional arguments for the custom function * \rm';
+    'Specify any additional arguments for your function as a cell array '; 
+    'in the same order as they appear in the function call, as follows: ';
+    '{Arg2, Arg3, Arg4}, etc. Each ArgN can be of any valid data type. ';
+    'The input to this field will then be processed by the "eval" MATLAB ';
+    'function, and the result is expected to be a single valid cell array.';
+    'Here is an example of the correct format:';
+    '{''StrParam'', ''StrVal'', 7, [1, 2; 3, 4]}';
+    'Enter the cell array in the exact same way as in the MATLAB Workspace ';
+    '— that is, without leading or trailing quotation marks.';
+    'If no additional arguments are required, simply leave this field empty.'
     };
+
+% Callback for default fcn Help button
+    function helpDefaultBtnPushed(~, ~)
+        delete(setUIobj.hHelpDefaultFig);
+        setUIobj.hHelpDefaultFig = ... 
+            dmGEL.dmAUX.helpdlgWithCopyOption(defautFcnlHelpString, ...
+            sprintf('Default %s Help', names.NAME));
+        set(setUIobj.hHelpDefaultFig, 'WindowStyle', 'normal');
+    end
+% Callback for custom fcn Help button
+    function helpCustomBtnPushed(~, ~)
+        delete(setUIobj.hHelpCustomFig);
+        setUIobj.hHelpCustomFig = ...
+            dmGEL.dmAUX.helpdlgWithCopyOption(customFcnlHelpString, ...
+            sprintf('Custom %s Help', names.NAME), 'tex');
+        set(setUIobj.hHelpCustomFig, 'WindowStyle', 'normal');
+    end
 end

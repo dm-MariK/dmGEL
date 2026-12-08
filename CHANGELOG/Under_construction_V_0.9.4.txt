@@ -20,3 +20,8 @@ Renamed:
 +dmGEL/settingsUI1.m  -- finished but not tested completely
 +dmGEL/@gelData/setNoiseFiltOptsUI.m  -- new completely rewritten version, under construction
 
+2026-12-08
+Modified:
++dmGEL/@gelData/setNoiseFiltOptsUI.m (finished and tested)
++dmGEL/settingsUI1.m                 (tested, works fine)
+
