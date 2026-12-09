@@ -56,7 +56,7 @@ set(setUIobj.hFig, 'Visible', 'on');
         delete(setUIobj.hFig);
     end
 % -------------------------------------------------------------------------
-% String for top (default fcn) 'text' description
+% Help String for default fcn
 defautFcnlHelpString  = {...
     'The default noise filtering function is "J = medfilt2(I, [Y X])" from'; ... 
     'the MATLAB Image Processing Toolbox. It performs two-dimensional median'; ...
@@ -67,8 +67,7 @@ defautFcnlHelpString  = {...
     '* You can adjust the neighborhood Width ("X") and Height ("Y") here.'    
     };
 
-% String for bottom (user's fcn) 'text' description
-% ! For selected dlg sizing the text should be col 6 to col 114 <-------!!!
+% Help String for custom fcn
 customFcnlHelpString = {...
     '\bf * Specify your own custom function that performs noise filtering. * ';
     '\rmThe function must be specified either as an unquoted string (character '
@@ -82,11 +81,11 @@ customFcnlHelpString = {...
     '\bf * Additional arguments for the custom function * \rm';
     'Specify any additional arguments for your function as a cell array '; 
     'in the same order as they appear in the function call, as follows: ';
-    '{Arg2, Arg3, Arg4}, etc. Each ArgN can be of any valid data type. ';
+    '\{Arg2, Arg3, Arg4\}, etc. Each ArgN can be of any valid data type. ';
     'The input to this field will then be processed by the "eval" MATLAB ';
     'function, and the result is expected to be a single valid cell array.';
     'Here is an example of the correct format:';
-    '{''StrParam'', ''StrVal'', 7, [1, 2; 3, 4]}';
+    '\{''StrParam'', ''StrVal'', 7, [1, 2; 3, 4]\}';
     'Enter the cell array in the exact same way as in the MATLAB Workspace ';
     '— that is, without leading or trailing quotation marks.';
     'If no additional arguments are required, simply leave this field empty.'
@@ -99,6 +98,7 @@ customFcnlHelpString = {...
             dmGEL.dmAUX.helpdlgWithCopyOption(defautFcnlHelpString, ...
             sprintf('Default %s Help', names.NAME));
         set(setUIobj.hHelpDefaultFig, 'WindowStyle', 'normal');
+        set(setUIobj.hHelpDefaultFig, 'Visible', 'on');
     end
 % Callback for custom fcn Help button
     function helpCustomBtnPushed(~, ~)
@@ -107,5 +107,6 @@ customFcnlHelpString = {...
             dmGEL.dmAUX.helpdlgWithCopyOption(customFcnlHelpString, ...
             sprintf('Custom %s Help', names.NAME), 'tex');
         set(setUIobj.hHelpCustomFig, 'WindowStyle', 'normal');
+        set(setUIobj.hHelpCustomFig, 'Visible', 'on');
     end
 end

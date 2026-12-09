@@ -15,7 +15,7 @@ end
 
 % prepare msgbox figure
 hHelp = msgbox(message, title, opts);
-%set(hHelp, 'Visible', 'off');
+set(hHelp, 'Visible', 'off');
 drawnow;
 set(hHelp, 'Resize', 'on');
 

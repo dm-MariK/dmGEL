@@ -1,0 +1,58 @@
+2026-12-10 Version 0.9.9
+
+FROM `Version 0.9.4 Under construction` (Version 0.9.4 is skipped due to serious gelData format fix.):
+----------------------------------------------------------------------------------------------------
+2026-12-05
+New files:
++dmGEL/+dmAUX/helpdlgWithCopyOption.m
++dmGEL/+dmAUX/makeSettingsUI1.m
+(both tested!)
+
+2026-12-07
+Renamed:
++dmGEL/+dmAUX/makeSettingsUI1.m  ---> +dmGEL/+dmAUX/makeSettingsUI1.m.v1
+
+New files:
++dmGEL/+dmAUX/makeSettingsUI1.m  (modified)
++dmGEL/settingsUI1.m  (development is started, under construction)
+
+2026-12-08
+Renamed:
++dmGEL/@gelData/setNoiseFiltOptsUI.m  ---> +dmGEL/@gelData/setNoiseFiltOptsUI.bac
++dmGEL/settingsUI1.m  -- finished but not tested completely
++dmGEL/@gelData/setNoiseFiltOptsUI.m  -- new completely rewritten version, under construction
+
+2026-12-08
+Modified:
++dmGEL/@gelData/setNoiseFiltOptsUI.m (finished and tested)
++dmGEL/settingsUI1.m                 (tested, works fine)
+----------------------------------------------------------------------------------------------------
+2026-12-10 Summary:
+-------------------
+@gelData/
+setNoiseFiltOptsUI.m
+setBgCalcOptsUI.m
+-- both rewritten completely, now based on +dmGEL/settingsUI1.m
+
+dmGEL.gelData.DATA_VERSION changed from 1 to 1.1
+    The only update from v 1 to 1.1 is the update of 'BGcalcFcnArgs'
+    for 'dmGEL.bgRectImopen' from '{1.2, 1.2}' to '{[1.2 1.2]}'
+Affected files (modified):
++dmGEL/@gelData/gelData.m
++dmGEL/@gelData/loadSavedData.m (format version parser is added)
++dmGEL/Constants.m
++dmGEL/bgRectImopen.m (input format changed, now same as for `medfilt2`: `BG = bgRectImopen(I, roi_pixel_pos, [xMult, yMult])`)
+
+Minor fixes (help info):      
++dmGEL/@gelData/setBgCalcOptsUI.m
++dmGEL/@gelData/setNoiseFiltOptsUI.m
+
++dmGEL/+dmAUX/helpdlgWithCopyOption.m (create the figure invisible)
+
+Old versions of the files a renamed to 
++dmGEL/@gelData/setNoiseFiltOptsUI.m --->  +dmGEL/@gelData/setNoiseFiltOptsUI.bac 
++dmGEL/@gelData/setBgCalcOptsUI.m    --->  +dmGEL/@gelData/setBgCalcOptsUI.bac
+
+--------------------------------------------
+ALL INITIALLY PLANNED FEATURES WERE REALIZED
+--------------------------------------------

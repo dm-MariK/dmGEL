@@ -120,14 +120,14 @@ classdef Constants
         DefaultFiltFcn = @medfilt2;
         DefaultFiltFcnArgs = {[10 10]};
         
-        %   BG = dmGEL.bgRectImopen(I, roi_pixel_pos, xMult, yMult)
+        %   BG = dmGEL.bgRectImopen(I, roi_pixel_pos, [xMult, yMult])
         % xMult and yMult are horizontal (along X-axis) and vertical (along
         % Y-axis) multipliers, respectively. Scalars. Both are preset to 1.2. 
         % FOR PERFECT BACKGROUND CALCULATION, STREL (for morphologically
         % image opening) MUST BE BIGGER BOTH IN IT'S WIDTH AND IN IT'S HEIGHT 
         % THAN THE BIGGEST BAND ON THE GELL IMAGE !!!
         DefaultBGcalcFcn = @dmGEL.bgRectImopen;
-        DefaultBGcalcFcnArgs = {1.2, 1.2};
+        DefaultBGcalcFcnArgs = {[1.2 1.2]};
 
     end
 end

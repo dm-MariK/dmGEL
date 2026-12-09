@@ -1,5 +1,5 @@
-function BG = bgRectImopen(I, roi_pixel_pos, xMult, yMult)
-%BG = bgRectImopen(I, roi_pixel_pos, xMult, yMult)
+function BG = bgRectImopen(I, roi_pixel_pos, Mults)
+%BG = bgRectImopen(I, roi_pixel_pos, [xMult, yMult])
 % xMult, yMult are horizontal (along X-axis) and vertical (along Y-axis)
 % multipliers, respectively. They defines how times bigger [in the
 % corresponding dimension] will be the rectangle strel used for BackGround
@@ -13,6 +13,9 @@ function BG = bgRectImopen(I, roi_pixel_pos, xMult, yMult)
 % This work is licensed under the Creative Commons Attribution-ShareAlike
 % 4.0 International License. 
 %
+
+xMult = Mults(1);
+yMult = Mults(2);
 
 roiX = roi_pixel_pos(:,1); 
 roiY = roi_pixel_pos(:,2);

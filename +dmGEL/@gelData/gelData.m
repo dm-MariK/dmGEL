@@ -68,7 +68,7 @@ classdef gelData < handle
         
         %% 'Signature' of saved object's data
         CLASS = 'dmGEL.gelData';
-        DATA_VERSION = 1;
+        DATA_VERSION = 1.1;
         PROPS2SAVE = {'OriginalImg', ...
             'OriginalImgFilePath', ...
             'GrayScaledImg', ...
@@ -83,8 +83,6 @@ classdef gelData < handle
     %% Mmethods definition
     methods
         %% Class Constructor
-        % * Initialize BGcalcFcn, FiltFcn and their additional args from
-        %   their default values.
         % * Accepts 'Hgelui' as input or generates new gelui figure 
         %   if 'Hgelui' is not passed. 
         function obj = gelData(h_gelui)
@@ -124,12 +122,9 @@ classdef gelData < handle
         function invertImg(obj)
             I = obj.GrayScaledImg;
             obj.GrayScaledImg = uint8(255) - I;
-            % NOTIFY about the change !!!
-            % ...
         end %invertImg
 
         %% Filter noise on the image
-        % ...
         function filterImg(obj, do_overwrite, preserve_bg)
             fcn = obj.FiltFcn;
             args = obj.FiltFcnArgs;
@@ -141,11 +136,6 @@ classdef gelData < handle
             % J = filtFcn(I, filtFcnArgs{:});
             J = fcn(I, args{:});
             obj.FilteredImg = J;
-            % NOTIFY about the change !!!
-            % ...
-            % Consider to add set() method. Do NOT set obj.FilteredImg if
-            % isequal(J, obj.FilteredImg)
-            % ***
             if ~preserve_bg
                 % remove existing BackGround
                 obj.ImgBackGround = [];
@@ -165,7 +155,6 @@ classdef gelData < handle
             %J = I - BG;
             obj.ImgBackGround = BG;
             %obj.BGCorrectedImg = J;
-            % NOTIFY about the change !!!
         end %bgCorrect
 
         %% Calculate integral intensity on a selected area
@@ -207,7 +196,7 @@ classdef gelData < handle
             end
         end
 
-        % Method to *force* mark the session as saved - 4 debug only !!!
+        %% Method to *force* mark the session as saved - 4 debug only !!!
         function setSaved(obj)
             obj.IsSaved = true;
         end
@@ -302,7 +291,7 @@ classdef gelData < handle
                     s.HroiArr(k) = obj.HroiArr(k).getSavedData;
                 end
             end
-        end
+        end %saveobj
         % ----------------------------------------------------------------
 
         %% Delete method
@@ -326,8 +315,6 @@ classdef gelData < handle
             end
             % Call Class Constructor first to generate an 'empty' obj.
             obj = dmGEL.gelData;
-
-            % !!! ADD SYNCHRONIZATION of gelui state !!! <------------- !!!
             
             % Parse the input 's'.
             if isstruct(s)
