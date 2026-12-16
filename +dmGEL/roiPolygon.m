@@ -95,8 +95,26 @@ classdef roiPolygon < impoly
                 
                 % Constrain the movement of the polygon: specify the
                 % boundary of the image as the limits. 
-                constrainFcn = makeConstrainToRectFcn('impoly', ...
-                    get(h_parent,'XLim'), get(h_parent,'YLim'));
+                % Use the image extent (pixel edges), not the axes
+                % XLim/YLim: the latter depend on the current zoom/pan.
+                h_im = findobj(h_parent, 'Type', 'image');
+                if ~isempty(h_im)
+                    xd = get(h_im(1), 'XData');
+                    yd = get(h_im(1), 'YData');
+                    [nr, nc, ~] = size(get(h_im(1), 'CData'));
+                    % Half-pixel size in axes units (1 for default XData/YData)
+                    hx = 0.5 * abs(xd(end) - xd(1)) / max(nc - 1, 1);
+                    hy = 0.5 * abs(yd(end) - yd(1)) / max(nr - 1, 1);
+                    if nc == 1, hx = 0.5; end
+                    if nr == 1, hy = 0.5; end
+                    xLim = [min(xd(1), xd(end)) - hx, max(xd(1), xd(end)) + hx];
+                    yLim = [min(yd(1), yd(end)) - hy, max(yd(1), yd(end)) + hy];
+                else
+                    % No image in the axes: fall back to the axes limits
+                    xLim = get(h_parent, 'XLim');
+                    yLim = get(h_parent, 'YLim');
+                end
+                constrainFcn = makeConstrainToRectFcn('impoly', xLim, yLim);
                 obj.setPositionConstraintFcn(constrainFcn);
                 
                 % Add new-position callback to the ROI object.

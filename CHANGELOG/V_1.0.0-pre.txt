@@ -8,3 +8,9 @@ new:           +dmGEL/imArray2Gray8.m
 new:           +dmGEL/imFile2Gray8.m
 ==========================================================================
 
+0.9.9-2 2026-12-16 : +dmGEL/roiPolygon.m:98-100 polygon movement limitation fix 
+-------------------------------------------------------------------------------
+The polygon movement limitation is calculated along the `XLim/YLim` axes, and not along the image boundaries.
+modified:      +dmGEL/roiPolygon.m
+==========================================================================
+
