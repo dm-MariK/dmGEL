@@ -67,3 +67,11 @@ modified:      +dmGEL/@improfPlotUI/improfPlotUI.m
 modified:      +dmGEL/@gelui/updateViewUImenu.m
 ==========================================================================
 
+0.9.9-8 2026-12-17 : +dmGEL/@gelui/gelui.m now able to close broken session figure 
+----------------------------------------------------------------------------------
+* Delete method now verifies `isgraphics(obj.hFig)` before `get(obj.hFig, 'BeingDeleted')`.
+* figCloseRequestFcn() - try-catch block is added for case when obj.checkSaveSession() fails.
+
+modified:      +dmGEL/@gelui/gelui.m
+==========================================================================
+

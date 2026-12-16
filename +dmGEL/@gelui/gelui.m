@@ -581,8 +581,10 @@ classdef gelui < matlab.mixin.SetGet
             if ~isempty(obj.HimprofPlotUI)
                 delete(obj.HimprofPlotUI)
             end
-            % Delete the Figure if it is NOT 'BeingDeleted' yet
-            if strcmpi(get(obj.hFig, 'BeingDeleted'), 'off')
+            % Delete the Figure if it is NOT 'BeingDeleted' yet and its
+            % handle still exists
+            if isgraphics(obj.hFig) && ...
+                    strcmpi(get(obj.hFig, 'BeingDeleted'), 'off')
                 delete(obj.hFig);
             end
             % Delete the associated GelData Object
@@ -605,17 +607,34 @@ classdef gelui < matlab.mixin.SetGet
         end % figResizeFcn()
         
         %% Figure's Close Request Function ('CloseRequestFcn')
-        function figCloseRequestFcn(obj, ~, ~)
+        function figCloseRequestFcn(obj, src, ~)
             if dmGEL.Constants.DebugMode
                 disp('File -> Exit || Close the Window');
             end
-            doProceed = obj.checkSaveSession;
-            if dmGEL.Constants.DebugMode
-                disp(' ++ gelui : figCloseRequestFcn : doProceed:');
-                disp(doProceed)
-            end
-            if doProceed
-                delete(obj.hFig);
+            try
+                doProceed = obj.checkSaveSession;
+                if dmGEL.Constants.DebugMode
+                    disp(' ++ gelui : figCloseRequestFcn : doProceed:');
+                    disp(doProceed)
+                end
+                if doProceed
+                    delete(obj.hFig);
+                end
+            catch ME
+                errTxt = regexprep(ME.message, '([_^\\{}])', '\\$1');
+                msg = {...
+                    'Session data is corrupted!'; 
+                    'Can not Save this Session!'; 
+                    ''; 
+                    errTxt; 
+                    ''; 
+                    '\bfThe Session will be closed now WITHOUT saving the data!'
+                    };
+                msg_opts = struct('WindowStyle','modal', 'Interpreter','tex');
+                hDlg = errordlg(msg, 'Corrupted session', msg_opts);
+                uiwait(hDlg);
+                delete(src);
+                delete(obj);
             end
         end % figCloseRequestFcn()
         % ================================================================
