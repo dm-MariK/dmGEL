@@ -36,3 +36,8 @@ modified:      +dmGEL/@gelData/setNoiseFiltOptsUI.m
 modified:      +dmGEL/settingsUI1.m
 ==========================================================================
 
+0.9.9-4 2026-12-16 : +dmGEL/@gelui/getIntensity.m falls if the file not available - fixed 
+-----------------------------------------------------------------------------------------
+`+dmGEL/@gelui/getIntensity.m:21-27` : `return` after `errordlg` is added; 
+file-writing code is now executed at the very end, after `Display details ...`
+==========================================================================

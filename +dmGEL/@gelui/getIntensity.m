@@ -15,6 +15,11 @@ obj.toggleBotPan;
 % Set String of the corresponding Edit uicontrol
 set(obj.hValueEdt, 'String', num2str(val));
 
+%% Display details, if 1)The option is enabled AND 2)val is not empty
+if ~isempty(val) && obj.GelDataObj.DispCalcDetails
+    obj.dispCalcDetails(BW)
+end
+
 %% Append data to file, if 1)The option is enabled AND 2)val is not empty
 if ~isempty(val) && obj.GelDataObj.CollectDataToFile
     fileName = obj.GelDataObj.FileToCollectDataTo;
@@ -22,12 +27,9 @@ if ~isempty(val) && obj.GelDataObj.CollectDataToFile
     if fid == -1
         err_msg = {'Unable to open or create the file: ', fileName};
         errordlg(err_msg, 'File access error', 'modal');
+        return
     end
     fprintf(fid, '%d\n', val);
     fclose(fid);
 end
 
-%% Display details, if 1)The option is enabled AND 2)val is not empty
-if ~isempty(val) && obj.GelDataObj.DispCalcDetails
-    obj.dispCalcDetails(BW)
-end
