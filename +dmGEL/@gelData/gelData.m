@@ -103,9 +103,13 @@ classdef gelData < handle
         end % Class Constructor
 
         %% Import an Image from file or from workspace variable.
-        function importImg(obj, I)
-            J = im2gray(I);
-            K = uint8(J);
+        % * I - image to keep as OriginalImg (display-ready, see
+        %       dmGEL.imFile2Gray8 / dmGEL.imArray2Gray8).
+        % * K - (optional) grayscale uint8 image; computed from I if omitted.
+        function importImg(obj, I, K)
+            if nargin < 3 || isempty(K)
+                [K, I] = dmGEL.imArray2Gray8(I);
+            end
 
             obj.OriginalImg = I;
             obj.GrayScaledImg = K;

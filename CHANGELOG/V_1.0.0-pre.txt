@@ -1,0 +1,10 @@
+0.9.9-1 2026-12-16 : image import / convert to 8 bit gray scale fix
+-------------------------------------------------------------------
+modified:      +dmGEL/@gelData/gelData.m
+modified:      +dmGEL/@gelui/importFile.m
+modified:      +dmGEL/@gelui/importImg.m
+modified:      +dmGEL/@gelui/importWorkSpace.m
+new:           +dmGEL/imArray2Gray8.m
+new:           +dmGEL/imFile2Gray8.m
+==========================================================================
+

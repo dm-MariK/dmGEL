@@ -1,5 +1,7 @@
-function importImg(obj, I, name, fullPath)
+function importImg(obj, I, name, fullPath, K)
 % * Accept image to import as I input var.
+% * K (optional) - grayscale uint8 image already prepared from I
+%   (by dmGEL.imFile2Gray8 / dmGEL.imArray2Gray8).
 % * Call obj.GelDataObj.importImg(I) to import the image.
 % * Use fullPath input var to set obj.GelDataObj.OriginalImgFilePath.
 % * Use name input var to construct the Session name (sessionName). 
@@ -14,7 +16,10 @@ function importImg(obj, I, name, fullPath)
 % * update View selection, select 'GrayScaled' (set it checked).
 % * toggle Bottom Panel to its 'normal' (ValueTxtString) mode.
 
-obj.GelDataObj.importImg(I)
+if nargin < 5
+    K = [];
+end
+obj.GelDataObj.importImg(I, K)
 obj.GelDataObj.OriginalImgFilePath = fullPath;
 
 % Set Session name - STUB! - append current date and time!

@@ -22,10 +22,14 @@ if isequal(fileName, 0)
     end
     return
 else
-    % add try-catch block !!!
     selectedFile = fullfile(filePath, fileName);
-    I = imread(selectedFile);
-    obj.importImg(I, fileName, selectedFile);
+    try
+        [K, I] = dmGEL.imFile2Gray8(selectedFile);
+    catch ME
+        errordlg(ME.message, 'Import error', 'modal');
+        return
+    end
+    obj.importImg(I, fileName, selectedFile, K);
     %
     if dmGEL.Constants.DebugMode
         disp(['User selected: ', selectedFile]);

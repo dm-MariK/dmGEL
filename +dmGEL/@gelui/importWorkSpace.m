@@ -31,7 +31,13 @@ if ok
         %disp(I);
     end
     
-    obj.importImg(I, name, fullPath);
+    try
+        [K, I] = dmGEL.imArray2Gray8(I);
+    catch ME
+        errordlg(ME.message, 'Import error', 'modal');
+        return
+    end
+    obj.importImg(I, name, fullPath, K);
 else
     if dmGEL.Constants.DebugMode
         disp('No variables selected.');
