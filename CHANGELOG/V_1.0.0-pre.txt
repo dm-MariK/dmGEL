@@ -52,3 +52,13 @@ modified:      +dmGEL/@gelData/gelData.m
 modified:      +dmGEL/@gelData/loadSavedData.m
 ==========================================================================
 
+0.9.9-6 2026-12-16 : removed `Renderer` option for figures
+----------------------------------------------------------
+* `+dmGEL/@gelui/gelui.m:233` (`'Renderer', 'painters'`), 
+* `+dmGEL/@improfPlotUI/improfPlotUI.m:194` (`'Renderer', 'opengl'`)
+`Renderer` is outdated. It is planed to be removed since R2025a and will cause an error.
+
+modified:      +dmGEL/@gelui/gelui.m
+modified:      +dmGEL/@improfPlotUI/improfPlotUI.m
+==========================================================================
+
