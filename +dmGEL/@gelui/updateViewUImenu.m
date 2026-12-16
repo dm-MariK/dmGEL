@@ -1,6 +1,8 @@
 function updateViewUImenu(obj)
-% Update View menu to ensure that Items that correspond to missing Images 
+% * Update View Menu to ensure that Items that correspond to missing Images 
 % are being set DISABLED ('enable', 'off') and unchecked ('Checked', 'off')
+% * Disable Image Menu and New Selection Menu if GrayScaledImg is absent
+% and re-enable them if GrayScaledImg becomes available.
 
 if isempty(obj.GelDataObj.OriginalImg)
     set(obj.hOriginal, 'enable', 'off', 'Checked', 'off');
@@ -10,8 +12,12 @@ end
 
 if isempty(obj.GelDataObj.GrayScaledImg)
     set(obj.hGrayScaled, 'enable', 'off', 'Checked', 'off');
+    set(obj.hImageMenu, 'Enable','off');
+    set(obj.hNewSelectionMenu, 'Enable','off');
 else
     set(obj.hGrayScaled, 'enable', 'on');
+    set(obj.hImageMenu, 'Enable','on');
+    set(obj.hNewSelectionMenu, 'Enable','on');
 end
 
 if isempty(obj.GelDataObj.FilteredImg)

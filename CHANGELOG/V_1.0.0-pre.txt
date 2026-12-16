@@ -62,3 +62,8 @@ modified:      +dmGEL/@gelui/gelui.m
 modified:      +dmGEL/@improfPlotUI/improfPlotUI.m
 ==========================================================================
 
+0.9.9-7 2026-12-16 : disable Image Menu and New Selection Menu if GrayScaledImg is absent
+-----------------------------------------------------------------------------------------
+modified:      +dmGEL/@gelui/updateViewUImenu.m
+==========================================================================
+
