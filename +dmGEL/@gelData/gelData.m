@@ -285,9 +285,14 @@ classdef gelData < handle
             % Process functions:
             s.FiltFcn = func2str(obj.FiltFcn);
             s.BGcalcFcn = func2str(obj.BGcalcFcn);
-            % Process functions's args:
-            s.FiltFcnArgs = dmGEL.dmAUX.cellArrayToString(obj.FiltFcnArgs);
-            s.BGcalcFcnArgs = dmGEL.dmAUX.cellArrayToString(obj.BGcalcFcnArgs);
+            % Process functions's args (ver. 1.1, store as is):
+            s.FiltFcnArgs = obj.FiltFcnArgs;
+            s.BGcalcFcnArgs = obj.BGcalcFcnArgs;
+            %s.FiltFcnArgs = ...
+            %dmGEL.dmAUX.cellArrayToString(obj.FiltFcnArgs); %ver. 1
+            %s.BGcalcFcnArgs = ...
+            %dmGEL.dmAUX.cellArrayToString(obj.BGcalcFcnArgs); %ver. 1
+            % --------------------------------------------------------
             % Process the array of roiPolygon objecs:
             obj.fixHroiArr;
             if ~isempty(obj.HroiArr)

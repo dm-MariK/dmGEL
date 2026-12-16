@@ -41,3 +41,14 @@ modified:      +dmGEL/settingsUI1.m
 `+dmGEL/@gelui/getIntensity.m:21-27` : `return` after `errordlg` is added; 
 file-writing code is now executed at the very end, after `Display details ...`
 ==========================================================================
+
+0.9.9-5 2026-12-16 : +dmGEL/@gelData/loadSavedData.m removed `eval` usage for DATA_VERSION 1.1
+----------------------------------------------------------------------------------------------
+* If someone opens someone else's `.dmgelmat`, any MATLAB code can be executed: immediately via `eval`.
+* The "save → load" loop breaks on some arguments; `eval` can fall on file load; `mat2str` loses class (`uint8(5)` becomes `5`).
+Fix: save `FiltFcnArgs`/`BGcalcFcnArgs` to a MAT file as is (cell is saved natively), and leave the string representation only for display in the UI.
+
+modified:      +dmGEL/@gelData/gelData.m
+modified:      +dmGEL/@gelData/loadSavedData.m
+==========================================================================
+
