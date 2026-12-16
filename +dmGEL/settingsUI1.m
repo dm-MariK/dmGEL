@@ -80,6 +80,8 @@ classdef settingsUI1 < matlab.mixin.SetGet
         DefaultFcnArgs;
         Fcn;
         FcnArgs;
+        %% Verifyer DefaultFcnArgs values
+        VerifyDefaultFcnArgsFcn = @(x) isscalar(x);
         % ------------------------------------------------------
     end %properties (Transient)
     %% Indices of <LEFT> and <RIGHT> arguments
@@ -401,11 +403,11 @@ classdef settingsUI1 < matlab.mixin.SetGet
                 [obj.hdrTxt_l, obj.OPTS_HEADER_t, hdrTxt_w, obj.Rb_Ckb_height], f_h);
             % <LEFT>/<RIGHT> Txt/Edt:
             LEFT_Txt_pos = dmGEL.dmAUX.hgposTop2Bottom(...
-                [obj.LEFT_Txt_l, obj.LEFT_Txt_t, obj.Btn_width, obj.Rb_Ckb_height], f_h);
+                [obj.LEFT_Txt_l, obj.LEFT_Txt_t, obj.LEFTRIGHT_Txt_width, obj.Rb_Ckb_height], f_h);
             LEFT_Edt_pos = dmGEL.dmAUX.hgposTop2Bottom(...
                 [obj.LEFT_Edt_l, obj.LEFT_Edt_t, obj.Btn_width, obj.Btn_Edt_height], f_h);
             RIGHT_Txt_pos = dmGEL.dmAUX.hgposTop2Bottom(...
-                [obj.RIGHT_Txt_l, obj.LEFT_Txt_t, obj.Btn_width, obj.Rb_Ckb_height], f_h);
+                [obj.RIGHT_Txt_l, obj.LEFT_Txt_t, obj.LEFTRIGHT_Txt_width, obj.Rb_Ckb_height], f_h);
             RIGHT_Edt_pos = dmGEL.dmAUX.hgposTop2Bottom(...
                 [obj.RIGHT_Edt_l, obj.LEFT_Edt_t, obj.Btn_width, obj.Btn_Edt_height], f_h);
             % 'Use same xMult...' ckb:
@@ -625,21 +627,9 @@ classdef settingsUI1 < matlab.mixin.SetGet
         % corresponding class properties.
         function initUI(obj)
             % Set up uicontrols according to the obj properties values.
-            if ~isequal(obj.Fcn, obj.DefaultFcn) % obj uses custom fcn
-                % Adjust Radiobuttons to reflect this:
-                set(obj.hUseCustomRB, 'Value', true);
-                set(obj.hUseDfltRB, 'Value', false);
-                
-                % Set up Strings of 'Custom fcn' and 'Custom fcn Args' Edits:
-                set(obj.hUsrFcnEdt, 'String', func2str(obj.Fcn));
-                if isempty(obj.FcnArgs)
-                    set(obj.hUsrFcnArgsEdt, 'String', '');
-                else
-                    fcnArgs_Str = dmGEL.dmAUX.cellArrayToString(obj.FcnArgs);
-                    set(obj.hUsrFcnArgsEdt, 'String', fcnArgs_Str);
-                end
-            
-            else % obj uses default fcn
+            if isequal(obj.Fcn, obj.DefaultFcn) && ...
+                    numel(obj.FcnArgs) == 1 && numel(obj.FcnArgs{1}) == 2
+            % obj uses default fcn and default fcn args format
                 % Adjust Radiobuttons to reflect this:
                 set(obj.hUseCustomRB, 'Value', false);
                 set(obj.hUseDfltRB, 'Value', true);
@@ -649,7 +639,7 @@ classdef settingsUI1 < matlab.mixin.SetGet
                     % Set the corresponding Checkbox to reflect this:
                     set(obj.hUseDfltCkb, 'Value', true);
                     
-                    % Disable <Left>/<RIGHT>Edits and 'Use same x and y' Checkbox:
+                    % Disable <LEFT>/<RIGHT>Edits and 'Use same <LEFT> and <RIGHT>' Checkbox:
                     set(obj.hLEFT_Edt, 'Enable', 'off');
                     set(obj.hRIGHT_Edt, 'Enable', 'off');
                     set(obj.hUseSameCkb, 'Enable', 'off'); 
@@ -665,6 +655,19 @@ classdef settingsUI1 < matlab.mixin.SetGet
                     set(obj.hRIGHT_Edt, 'String', ...
                         num2str(obj.FcnArgs{1}(obj.RIGHT_ARG_IDX)));
                 end
+            else % obj uses custom fcn
+                % Adjust Radiobuttons to reflect this:
+                set(obj.hUseCustomRB, 'Value', true);
+                set(obj.hUseDfltRB, 'Value', false);
+                
+                % Set up Strings of 'Custom fcn' and 'Custom fcn Args' Edits:
+                set(obj.hUsrFcnEdt, 'String', func2str(obj.Fcn));
+                if isempty(obj.FcnArgs)
+                    set(obj.hUsrFcnArgsEdt, 'String', '');
+                else
+                    fcnArgs_Str = dmGEL.dmAUX.cellArrayToString(obj.FcnArgs);
+                    set(obj.hUsrFcnArgsEdt, 'String', fcnArgs_Str);
+                end
             end
             
             % Call the updUI() method to finalize the UIcontrols' values:
@@ -673,6 +676,7 @@ classdef settingsUI1 < matlab.mixin.SetGet
         % ----------------------------------------------------------------
         %% Update the UIcontrols' values
         function updUIvals(obj)
+            verify = obj.VerifyDefaultFcnArgsFcn;
             if get(obj.hUseDfltRB, 'Value') %== true % 'Use default fcn' is selected
                 % Enable uicontrols on the top sub-figure; 
                 % set up fcn and fcnArgs values.
@@ -687,10 +691,10 @@ classdef settingsUI1 < matlab.mixin.SetGet
                     set(obj.hRIGHT_Edt, 'String', ...
                         num2str(obj.FcnArgs{1}(obj.RIGHT_ARG_IDX)));
                     % Fix uicontrols' colors and re-enable Appy btn:
-                    set(obj.hLEFT_Edt, 'BackgroundColor', [1 1 1]); % white BG for the xEdit 
-                    set(obj.hLEFT_Txt, 'ForegroundColor', [0 0 0]); % black font color for the xTxt
-                    set(obj.hRIGHT_Edt, 'BackgroundColor', [1 1 1]); % white BG for the yEdit 
-                    set(obj.hRIGHT_Txt, 'ForegroundColor', [0 0 0]); % black font color for the yTxt
+                    set(obj.hLEFT_Edt, 'BackgroundColor', [1 1 1]); % white BG for the LEFT_Edit 
+                    set(obj.hLEFT_Txt, 'ForegroundColor', [0 0 0]); % black font color for the LEFT_Txt
+                    set(obj.hRIGHT_Edt, 'BackgroundColor', [1 1 1]); % white BG for the RIGHT_Edit 
+                    set(obj.hRIGHT_Txt, 'ForegroundColor', [0 0 0]); % black font color for the RIGHT_Txt
                     set(obj.hApplyBtn, 'Enable', 'on'); % re-enable 'Apply' btn
                 else
                     set(obj.hLEFT_Edt, 'Enable', 'on');
@@ -698,9 +702,18 @@ classdef settingsUI1 < matlab.mixin.SetGet
                     set(obj.hUseSameCkb, 'Enable', 'on');
                     LEFT_val = str2num(get(obj.hLEFT_Edt, 'String'));
                     RIGHT_val = str2num(get(obj.hRIGHT_Edt, 'String'));
-                    obj.FcnArgs = {[]};
-                    obj.FcnArgs{1}(obj.LEFT_ARG_IDX) = LEFT_val;
-                    obj.FcnArgs{1}(obj.RIGHT_ARG_IDX) = RIGHT_val;
+                    if verify(LEFT_val) && verify(RIGHT_val)
+                        obj.FcnArgs = {[]};
+                        obj.FcnArgs{1}(obj.LEFT_ARG_IDX) = LEFT_val;
+                        obj.FcnArgs{1}(obj.RIGHT_ARG_IDX) = RIGHT_val;
+                    else % non-valide val in hLEFT_Edt and/or in hRIGHT_Edt
+                        % fall back to default values
+                        obj.FcnArgs = obj.DefaultFcnArgs;
+                        set(obj.hLEFT_Edt, 'String', ...
+                            num2str(obj.FcnArgs{1}(obj.LEFT_ARG_IDX)));
+                        set(obj.hRIGHT_Edt, 'String', ...
+                            num2str(obj.FcnArgs{1}(obj.RIGHT_ARG_IDX)));
+                    end
                 end
                 
                 % Set up Strings for the bottom sub-figure uicontrols and
@@ -761,10 +774,10 @@ classdef settingsUI1 < matlab.mixin.SetGet
                 set(obj.hUsrFcnArgsEdt, 'String', fcnArgsStr);
                 
                 % Fix uicontrols' colors and re-enable Appy btn
-                set(obj.hLEFT_Edt, 'BackgroundColor', [1 1 1]); % white BG for the xEdit 
-                set(obj.hLEFT_Txt, 'ForegroundColor', [0 0 0]); % black font color for the xTxt
-                set(obj.hRIGHT_Edt, 'BackgroundColor', [1 1 1]); % white BG for the yEdit 
-                set(obj.hRIGHT_Txt, 'ForegroundColor', [0 0 0]); % black font color for the yTxt
+                set(obj.hLEFT_Edt, 'BackgroundColor', [1 1 1]); % white BG for the LEFT_Edit 
+                set(obj.hLEFT_Txt, 'ForegroundColor', [0 0 0]); % black font color for the LEFT_Txt
+                set(obj.hRIGHT_Edt, 'BackgroundColor', [1 1 1]); % white BG for the RIGHT_Edit 
+                set(obj.hRIGHT_Txt, 'ForegroundColor', [0 0 0]); % black font color for the RIGHT_Txt
                 set(obj.hUsrFcnArgsEdt, 'BackgroundColor', [1 1 1]); % white BG for the usrFcnArgs-Edit 
                 set(obj.hUsrFcnArgsTxt, 'ForegroundColor', [0 0 0]); % black font color for its Txt label
                 set(obj.hApplyBtn, 'Enable', 'on'); % re-enable 'Apply' btn
@@ -781,50 +794,52 @@ classdef settingsUI1 < matlab.mixin.SetGet
         function leftEdtCallback(obj ,src, ~)
             str = get(src, 'String');
             val = str2num(str);
-            if isscalar(val) % ~isempty ... isscalar([]) is false
+            verify = obj.VerifyDefaultFcnArgsFcn;
+            if verify(val)
                 set(src, 'String', num2str(val));
                 set(src, 'BackgroundColor', [1 1 1]); % white BG for the Edit 
-                set(obj.hLEFT_Txt, 'ForegroundColor', [0 0 0]); % black font color for the xTxt
+                set(obj.hLEFT_Txt, 'ForegroundColor', [0 0 0]); % black font color for the LEFT_Txt
                 set(obj.hApplyBtn, 'Enable', 'on'); % re-enable 'Apply' btn
                 obj.FcnArgs{1}(obj.LEFT_ARG_IDX) = val;
                 if get(obj.hUseSameCkb, 'Value') %==true %'Use same x and y' checked
                     set(obj.hRIGHT_Edt, 'String', num2str(val));
                     obj.FcnArgs{1}(obj.RIGHT_ARG_IDX) = val;
-                    set(obj.hRIGHT_Edt, 'BackgroundColor', [1 1 1]); % white BG for the yEdit 
-                    set(obj.hRIGHT_Txt, 'ForegroundColor', [0 0 0]); % black font color for the yTxt
+                    set(obj.hRIGHT_Edt, 'BackgroundColor', [1 1 1]); % white BG for the RIGHT_Edit 
+                    set(obj.hRIGHT_Txt, 'ForegroundColor', [0 0 0]); % black font color for the RIGHT_Txt
                 end
                 fcnArgsStr = dmGEL.dmAUX.cellArrayToString(obj.FcnArgs);
                 set(obj.hUsrFcnArgsEdt, 'String', fcnArgsStr);
                 
             else % wrong value is passed
                 set(src, 'BackgroundColor', hsv2rgb([0.04, 0.15, 1])); % light red
-                set(obj.hLEFT_Txt, 'ForegroundColor', [1 0 0]); % red font color for the xTxt
+                set(obj.hLEFT_Txt, 'ForegroundColor', [1 0 0]); % red font color for the LEFT_Txt
                 set(obj.hApplyBtn, 'Enable', 'off'); % disable 'Apply' btn
             end
         end %leftEdtCallback
 
         %% Callback for <RIGHT>Edt
-        function rightEdtCallback(obj, src, ~) % <---------------------------------------------------------------- STOPPED HERE 
+        function rightEdtCallback(obj, src, ~)
             str = get(src, 'String');
             val = str2num(str);
-            if isscalar(val) % ~isempty ... isscalar([]) is false
+            verify = obj.VerifyDefaultFcnArgsFcn;
+            if verify(val)
                 set(src, 'String', num2str(val));
                 set(src, 'BackgroundColor', [1 1 1]); % white BG for the Edit 
-                set(obj.hRIGHT_Txt, 'ForegroundColor', [0 0 0]); % black font color for the yTxt
+                set(obj.hRIGHT_Txt, 'ForegroundColor', [0 0 0]); % black font color for the RIGHT_Txt
                 set(obj.hApplyBtn, 'Enable', 'on'); % re-enable 'Apply' btn
                 obj.FcnArgs{1}(obj.RIGHT_ARG_IDX) = val;
                 if get(obj.hUseSameCkb, 'Value') %==true %'Use same x and y' checked
                     set(obj.hLEFT_Edt, 'String', num2str(val));
                     obj.FcnArgs{1}(obj.LEFT_ARG_IDX) = val;
-                    set(obj.hLEFT_Edt, 'BackgroundColor', [1 1 1]); % white BG for the xEdit 
-                    set(obj.hLEFT_Txt, 'ForegroundColor', [0 0 0]); % black font color for the xTxt
+                    set(obj.hLEFT_Edt, 'BackgroundColor', [1 1 1]); % white BG for the LEFT_Edit 
+                    set(obj.hLEFT_Txt, 'ForegroundColor', [0 0 0]); % black font color for the LEFT_Txt
                 end
                 fcnArgsStr = dmGEL.dmAUX.cellArrayToString(obj.FcnArgs);
                 set(obj.hUsrFcnArgsEdt, 'String', fcnArgsStr);
                 
             else % wrong value is passed
                 set(src, 'BackgroundColor', hsv2rgb([0.04, 0.15, 1])); % light red
-                set(obj.hRIGHT_Txt, 'ForegroundColor', [1 0 0]); % red font color for the yTxt
+                set(obj.hRIGHT_Txt, 'ForegroundColor', [1 0 0]); % red font color for the RIGHT_Txt
                 set(obj.hApplyBtn, 'Enable', 'off'); % disable 'Apply' btn
             end
         end %rightEdtCallback
@@ -836,29 +851,36 @@ classdef settingsUI1 < matlab.mixin.SetGet
                 RIGHT_Str = get(obj.hRIGHT_Edt, 'String');
                 LEFT_Val = str2num(LEFT_Str);
                 RIGHT_Val = str2num(RIGHT_Str);
+                verify = obj.VerifyDefaultFcnArgsFcn;
                 % If LEFT_Val is correct use it to update RIGHT_Val and make 
                 % RIGHT_Val correct. Existing RIGHT_Val is ignored and being 
                 % overwritten.
-                if isscalar(LEFT_Val)
+                if verify(LEFT_Val)
                     set(obj.hRIGHT_Edt, 'String', num2str(LEFT_Val));
                     obj.FcnArgs{1}(obj.RIGHT_ARG_IDX) = LEFT_Val;
-                    set(obj.hRIGHT_Edt, 'BackgroundColor', [1 1 1]); % white BG for the yEdit 
-                    set(obj.hRIGHT_Txt, 'ForegroundColor', [0 0 0]); % black font color for the yTxt
+                    set(obj.hRIGHT_Edt, 'BackgroundColor', [1 1 1]); % white BG for the RIGHT_Edit 
+                    set(obj.hRIGHT_Txt, 'ForegroundColor', [0 0 0]); % black font color for the RIGHT_Txt
                     fcnArgsStr = dmGEL.dmAUX.cellArrayToString(obj.FcnArgs);
                     set(obj.hUsrFcnArgsEdt, 'String', fcnArgsStr);
                     set(obj.hApplyBtn, 'Enable', 'on'); % re-enable 'Apply' btn
                     return;
-                elseif isscalar(RIGHT_Val)
+                elseif verify(RIGHT_Val)
                     % If LEFT_Val is NOT correct, try to use RIGHT_Val. 
                     % If RIGHT_Val is correct use it to update LEFT_Val 
                     % and make LEFT_Val correct.
                     set(obj.hLEFT_Edt, 'String', num2str(RIGHT_Val));
                     obj.FcnArgs{1}(obj.LEFT_ARG_IDX) = RIGHT_Val;
-                    set(obj.hLEFT_Edt, 'BackgroundColor', [1 1 1]); % white BG for the yEdit 
-                    set(obj.hLEFT_Txt, 'ForegroundColor', [0 0 0]); % black font color for the yTxt
+                    set(obj.hLEFT_Edt, 'BackgroundColor', [1 1 1]); % white BG for the LEFT_Edit 
+                    set(obj.hLEFT_Txt, 'ForegroundColor', [0 0 0]); % black font color for the LEFT_Txt
                     fcnArgsStr = dmGEL.dmAUX.cellArrayToString(obj.FcnArgs);
                     set(obj.hUsrFcnArgsEdt, 'String', fcnArgsStr);
                     set(obj.hApplyBtn, 'Enable', 'on'); % re-enable 'Apply' btn
+                else
+                    set(obj.hLEFT_Edt, 'BackgroundColor', hsv2rgb([0.04, 0.15, 1])); % light red
+                    set(obj.hLEFT_Txt, 'ForegroundColor', [1 0 0]); % red font color for the LEFT_Txt
+                    set(obj.hRIGHT_Edt, 'BackgroundColor', hsv2rgb([0.04, 0.15, 1])); % light red
+                    set(obj.hRIGHT_Txt, 'ForegroundColor', [1 0 0]); % red font color for the RIGHT_Txt
+                    set(obj.hApplyBtn, 'Enable', 'off'); % disable 'Apply' btn
                 end
             end
         end %useSameCkbCallback

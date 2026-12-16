@@ -11,6 +11,7 @@ setUIobj.DefaultFcn = dmGEL.Constants.DefaultFiltFcn;
 setUIobj.DefaultFcnArgs = dmGEL.Constants.DefaultFiltFcnArgs;
 setUIobj.Fcn = obj.FiltFcn;
 setUIobj.FcnArgs = obj.FiltFcnArgs;
+setUIobj.VerifyDefaultFcnArgsFcn = @(x) verifyDefaultFcnArgs(x);
 setUIobj.LEFT_ARG_IDX = 2; %{[y, x]}
 setUIobj.initUI;
 % Set buttons' callbacks:
@@ -109,4 +110,16 @@ customFcnlHelpString = {...
         set(setUIobj.hHelpCustomFig, 'WindowStyle', 'normal');
         set(setUIobj.hHelpCustomFig, 'Visible', 'on');
     end
+end
+% -------------------------------------------------------------------------
+%% Function to verify DefaultFcnArgs
+% Allowed values are:
+% * scalars
+% * finite
+% * positive
+% * integer
+function tf = verifyDefaultFcnArgs(x)
+tf = isscalar(x);
+if ~tf, return; end
+tf = isfinite(x) && x > 0 && x == round(x);
 end

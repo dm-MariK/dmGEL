@@ -14,3 +14,25 @@ The polygon movement limitation is calculated along the `XLim/YLim` axes, and no
 modified:      +dmGEL/roiPolygon.m
 ==========================================================================
 
+0.9.9-3 2026-12-16 : +dmGEL/settingsUI1.m multiple fixes
+--------------------------------------------------------
+* `+dmGEL/settingsUI1.m:699-703` (`updUIvals`) switch «custom → default» falls:
+Correction: in this thread, check `verify(LEFT_val) && verify(RIGHT_val)`, otherwise take `DefaultFcnArgs` (or check the “Use default args” box).
+settingsUI1 class: new property is added: `VerifyDefaultFcnArgsFcn`. Usage inside Callbacks: `verify = obj.VerifyDefaultFcnArgsFcn;`
+
+* `+dmGEL/settingsUI1.m:663-666` (`initUI`) Settings does not open if the function is “default” and the arguments are of a different form:
+If `Fcn` matches the default (for example, the user entered `medfilt2` into a custom field with other arguments, say `{}` or `{[3 3], 'symmetric'}`), then `isequal(Fcn, DefaultFcn)` is true, and the code does `obj.FcnArgs{1}(idx)`. With `{}` this is an indexing error and the dialog will not open at all. 
+Add the check up of the form of the arguments (`numel(FcnArgs)==1 && numel(FcnArgs{1})==2`), otherwise show the custom branch.
+
+* `+dmGEL/settingsUI1.m:783-784, 809-810` No validation of values ​​in Settings fields:
+any scalar is accepted, including 0, negatives, fractions, `NaN` and `Inf`.
+Fixed by the usage of `VerifyDefaultFcnArgsFcn`.
+
+* `+dmGEL/settingsUI1.m:404, 408` the width of the LEFT/RIGHT text labels is taken from `Btn_width` instead of `LEFTRIGHT_Txt_width`, so `setUIobj.LEFTRIGHT_Txt_width = 80` in `setBgCalcOptsUI` shifts the margins but does not expand the labels, and the "(for width)" suffixes may be cut off.
+Fixed
+
+modified:      +dmGEL/@gelData/setBgCalcOptsUI.m
+modified:      +dmGEL/@gelData/setNoiseFiltOptsUI.m
+modified:      +dmGEL/settingsUI1.m
+==========================================================================
+

@@ -11,6 +11,7 @@ setUIobj.DefaultFcn = dmGEL.Constants.DefaultBGcalcFcn;
 setUIobj.DefaultFcnArgs = dmGEL.Constants.DefaultBGcalcFcnArgs; % {[xMult, yMult]}
 setUIobj.Fcn = obj.BGcalcFcn;
 setUIobj.FcnArgs = obj.BGcalcFcnArgs;
+setUIobj.VerifyDefaultFcnArgsFcn = @(x) verifyDefaultFcnArgs(x);
 setUIobj.LEFT_ARG_IDX = 1; %{[xMult, yMult]}
 setUIobj.LEFTRIGHT_Txt_width = 80; % Default is 70; Enlarged here for suffixes.
 setUIobj.initUI;
@@ -123,4 +124,15 @@ customFcnlHelpString = {...
         set(setUIobj.hHelpCustomFig, 'WindowStyle', 'normal');
         set(setUIobj.hHelpCustomFig, 'Visible', 'on');
     end
+end
+% -------------------------------------------------------------------------
+%% Function to verify DefaultFcnArgs
+% Allowed values are:
+% * scalars
+% * finite
+% * positive
+function tf = verifyDefaultFcnArgs(x)
+tf = isscalar(x);
+if ~tf, return; end
+tf = isfinite(x) && x > 0;
 end
