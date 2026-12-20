@@ -104,3 +104,15 @@ modified:      +dmGEL/@improfPlotUI/poltData.m
 modified:      +dmGEL/roiPolygon.m
 ==========================================================================
 
+0.9.9-10 2026-12-20 : +dmGEL/@gelData - restrictions on data type and size for FilteredImg and ImgBackGround
+------------------------------------------------------------------------------------------------------------
+* `+dmGEL/@gelData/gelData.m` : set methods for `FilteredImg` and `ImgBackGround` now accept 'uint8', 'int16' or empty only and compare size with `GrayScaledImg` -- new private method `checkDerivedImg()` is added.
+* `+dmGEL/@gelData/gelData.m` : `filterImg()` method : applying filtration is wrapped to try-catch block that does `rethrow(ME)` of set method exception.
+* `+dmGEL/@gelData/gelData.m` : `importImg() method : clear `FilteredImg` and `ImgBackGround` before set new `OriginalImg` and `GrayScaledImg`.
+* `+dmGEL/@gelui/filterNoise.m` : `applyBtnPushed()` Callback : applying filtration is wrapped to try-catch block, show `errordlg`.
+* `+dmGEL/@gelui/calcBG.m` : calculation of the Image BackGround is wrapped to try-catch block, show `errordlg`.
+
+modified:      +dmGEL/@gelData/gelData.m
+modified:      +dmGEL/@gelui/calcBG.m
+modified:      +dmGEL/@gelui/filterNoise.m
+==========================================================================

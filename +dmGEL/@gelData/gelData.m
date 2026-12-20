@@ -107,17 +107,16 @@ classdef gelData < handle
         %       dmGEL.imFile2Gray8 / dmGEL.imArray2Gray8).
         % * K - (optional) grayscale uint8 image; computed from I if omitted.
         function importImg(obj, I, K)
-            if nargin < 3 || isempty(K)
-                [K, I] = dmGEL.imArray2Gray8(I);
-            end
-
-            obj.OriginalImg = I;
-            obj.GrayScaledImg = K;
-
             % clear previous calculations
             obj.FilteredImg = [];
             obj.ImgBackGround = [];
-            %obj.BGCorrectedImg = [];
+
+            if nargin < 3 || isempty(K)
+                [K, I] = dmGEL.imArray2Gray8(I);
+            end
+            obj.OriginalImg = I;
+            obj.GrayScaledImg = K;
+            
             % delete all HroiArr roiPolygon objecs -- better ASK whether to
             % do this !!!
         end %importImg
@@ -138,11 +137,15 @@ classdef gelData < handle
                 I = obj.FilteredImg;
             end
             % J = filtFcn(I, filtFcnArgs{:});
-            J = fcn(I, args{:});
-            obj.FilteredImg = J;
-            if ~preserve_bg
-                % remove existing BackGround
-                obj.ImgBackGround = [];
+            try
+                J = fcn(I, args{:});
+                obj.FilteredImg = J;
+                if ~preserve_bg
+                    % remove existing BackGround
+                    obj.ImgBackGround = [];
+                end
+            catch ME
+                rethrow(ME);
             end
         end %filterImg
 
@@ -228,11 +231,25 @@ classdef gelData < handle
             obj.GrayScaledImg = val; 
             obj.setModified;
         end
-        function set.FilteredImg(obj, val) 
+        function set.FilteredImg(obj, val)
+            % Accept only [], uint8 or int16
+            %if ~(isempty(val) || isa(val, 'uint8') || isa(val, 'int16'))
+            %    error('dmGEL:gelData:badClass', ...
+            %    'FilteredImg must be uint8, int16 or [], got %s.', ...
+            %    class(val));
+            %end
+            obj.checkDerivedImg(val, 'FilteredImg');
             obj.FilteredImg = val; 
             obj.setModified;
         end
-        function set.ImgBackGround(obj, val) 
+        function set.ImgBackGround(obj, val)
+            % Accept only [], uint8 or int16
+            %if ~(isempty(val) || isa(val, 'uint8') || isa(val, 'int16'))
+            %    error('dmGEL:gelData:badClass', ...
+            %        'ImgBackGround must be uint8, int16 or [], got %s.', ...
+            %        class(val));
+            %end
+            obj.checkDerivedImg(val, 'ImgBackGround');
             obj.ImgBackGround = val; 
             obj.setModified;
         end
@@ -315,6 +332,32 @@ classdef gelData < handle
         end
         % ----------------------------------------------------------------
     end %methods
+
+    methods (Access = private)
+        function checkDerivedImg(obj, val, propName)
+        % Validate an image derived from GrayScaledImg:
+        % [] or a real 2-D uint8/int16 array of the same size as GrayScaledImg.
+            if isempty(val)
+                return
+            end
+            if ~(isa(val, 'uint8') || isa(val, 'int16'))
+                error('dmGEL:gelData:badClass', ...
+                    '%s must be uint8, int16 or [], got %s.', ...
+                    propName, class(val));
+            end
+            if ~ismatrix(val) || ~isreal(val)
+                error('dmGEL:gelData:badSize', ...
+                    '%s must be a real 2-D array.', propName);
+            end
+            refSz = size(obj.GrayScaledImg);
+            if ~isequal(size(val), refSz)
+                error('dmGEL:gelData:badSize', ...
+                    '%s size [%s] does not match GrayScaledImg size [%s].', ...
+                propName, num2str(size(val)), num2str(refSz));
+            end
+        end
+    end %methods (Access = private)
+    % --------------------------------------------------------------------
 
     methods (Static)
         %% loadobj method

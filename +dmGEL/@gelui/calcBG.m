@@ -6,9 +6,13 @@ if isempty(obj.GelDataObj.FilteredImg)
     warndlg(msg, 'No Filtered Image', 'modal');
     return
 end
-obj.GelDataObj.bgCorrect(pos);
-obj.updateViewUImenu;
-if ~isempty(obj.GelDataObj.BGCorrectedImg)
-    obj.selectImg2ViewByTag(obj.BGCorrectedImageViewItem_Tag);
+try
+    obj.GelDataObj.bgCorrect(pos);
+    obj.updateViewUImenu;
+    if ~isempty(obj.GelDataObj.BGCorrectedImg)
+        obj.selectImg2ViewByTag(obj.BGCorrectedImageViewItem_Tag);
+    end
+catch ME
+    errordlg(ME.message, 'Can not calculate the Image BackGround', 'modal');
 end
 end

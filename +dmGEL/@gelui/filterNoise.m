@@ -140,10 +140,16 @@ uicontrol('Parent', fig, ...
         % Process the check-box choice.
         preserve_bg = get(svBGckb, 'Value');
         
-        % Call corresponding methods 
-        obj.GelDataObj.filterImg(do_overwrite, preserve_bg);
-        obj.updateViewUImenu;
-        obj.selectImg2ViewByTag(obj.FilteredImageViewItem_Tag);
+        % Call corresponding methods
+        try
+            obj.GelDataObj.filterImg(do_overwrite, preserve_bg);
+            obj.updateViewUImenu;
+            obj.selectImg2ViewByTag(obj.FilteredImageViewItem_Tag);
+        catch ME
+            hDlg = errordlg(ME.message, ...
+                'Can not apply noise filtration', 'modal');
+            uiwait(hDlg);
+        end
 
         % Close the modal dialog window
         delete(fig);
