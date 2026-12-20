@@ -350,13 +350,16 @@ classdef gelData < handle
     methods (Access = private)
         function checkDerivedImg(obj, val, propName)
         % Validate an image derived from GrayScaledImg:
-        % [] or a real 2-D uint8/int16 array of the same size as GrayScaledImg.
+        % [] or a real 2-D uint8 array of the same size as GrayScaledImg.
+        % * int16 / negative values support is removed from version 1.0.0 *
             if isempty(val)
                 return
             end
-            if ~(isa(val, 'uint8') || isa(val, 'int16'))
+            %if ~(isa(val, 'uint8') || isa(val, 'int16'))
+            % %s must be uint8, int16 or [], got %s.', ...
+            if ~isa(val, 'uint8')
                 error('dmGEL:gelData:badClass', ...
-                    '%s must be uint8, int16 or [], got %s.', ...
+                    '%s must be uint8 or [], got %s.', ...
                     propName, class(val));
             end
             if ~ismatrix(val) || ~isreal(val)
@@ -367,7 +370,7 @@ classdef gelData < handle
             if ~isequal(size(val), refSz)
                 error('dmGEL:gelData:badSize', ...
                     '%s size [%s] does not match GrayScaledImg size [%s].', ...
-                propName, num2str(size(val)), num2str(refSz));
+                    propName, num2str(size(val)), num2str(refSz));
             end
         end
     end %methods (Access = private)

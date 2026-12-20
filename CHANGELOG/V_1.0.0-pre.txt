@@ -163,3 +163,10 @@ modified:      +dmGEL/@gelData/setNoiseFiltOptsUI.m
 modified:      +dmGEL/settingsUI1.m
 ==========================================================================
 
+0.9.9-13 2026-12-20 : removed int16 support for FilteredImg / ImgBackGround 
+---------------------------------------------------------------------------
+* `+dmGEL/@gelData/gelData.m` : checkDerivedImg() method
+
+modified:      +dmGEL/@gelData/gelData.m
+==========================================================================
+
