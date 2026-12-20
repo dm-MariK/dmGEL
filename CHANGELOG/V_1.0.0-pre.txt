@@ -207,3 +207,19 @@ modified:      +dmGEL/@gelData/setNoiseFiltOptsUI.m
 modified:      +dmGEL/@improfPlotUI/improfPlotUI.m
 ==========================================================================
 
+0.9.9-17 2026-12-20 : roiPolygon fixed methods: getIntensity() and calcBG()
+---------------------------------------------------------------------------
+According to report, 
+"Without an image, `Get Intensity` Callback crashes in `createMask()`, and `Use to Calc. BG` Callback crashes in `parseInputsForCreateMask()`, even before checking in `gelui.calcBG`."
+* Verification code:
+```matlab
+if isempty(obj.hGELUI.GelDataObj.GrayScaledImg)
+    warndlg('No image is loaded.', 'No Image', 'modal');
+    return
+end
+```
+is added to very beginnings of methods `getIntensity()` and `calcBG()`
+
+modified:      +dmGEL/roiPolygon.m
+==========================================================================
+

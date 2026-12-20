@@ -271,6 +271,10 @@ classdef roiPolygon < impoly
         
         %% Callback for 'Get Intensity' context menus' item
         function getIntensity(obj)
+            if isempty(obj.hGELUI.GelDataObj.GrayScaledImg)
+                warndlg('No image is loaded.', 'No Image', 'modal');
+                return
+            end
             BW = obj.createMask;
             tf = obj.hGELUI.getIntensity(BW);
             if tf
@@ -280,6 +284,10 @@ classdef roiPolygon < impoly
         
         %% Callback for 'Use to Calc. BG' context menus' item
         function calcBG(obj)
+            if isempty(obj.hGELUI.GelDataObj.GrayScaledImg)
+                warndlg('No image is loaded.', 'No Image', 'modal');
+                return
+            end
             [~,h_im] = parseInputsForCreateMask(obj);
             [roiX,roiY,~,~] = obj.getPixelPosition(h_im);
             pos(:,1) = roiX; 
