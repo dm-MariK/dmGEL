@@ -119,7 +119,7 @@ end
 % * positive
 % * integer
 function tf = verifyDefaultFcnArgs(x)
-tf = isscalar(x);
+tf = isscalar(x) && isnumeric(x) && isreal(x);
 if ~tf, return; end
 tf = isfinite(x) && x > 0 && x == round(x);
 end

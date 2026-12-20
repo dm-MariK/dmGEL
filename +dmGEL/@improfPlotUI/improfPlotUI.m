@@ -375,7 +375,7 @@ classdef  improfPlotUI < matlab.mixin.SetGet
                     obj.loadData(dataStruct);
                 catch ME
                     error('dmGEL.improfPlotUI : loadobj() : \n%s', ...
-                        'ME.message');
+                        ME.message);
                 end
             end
         end % loadobj

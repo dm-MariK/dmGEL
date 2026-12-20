@@ -132,7 +132,7 @@ end
 % * finite
 % * positive
 function tf = verifyDefaultFcnArgs(x)
-tf = isscalar(x);
+tf = isscalar(x) && isnumeric(x) && isreal(x);
 if ~tf, return; end
 tf = isfinite(x) && x > 0;
 end

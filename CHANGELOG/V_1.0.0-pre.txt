@@ -197,3 +197,13 @@ modified:      +dmGEL/@gelui/importImg.m
 modified:      +dmGEL/@gelui/gelui.m
 ==========================================================================
 
+0.9.9-16 2026-12-20 : improfPlotUI, setBgCalcOptsUI / setNoiseFiltOptsUI small fixes
+------------------------------------------------------------------------------------
+* Fix: `+dmGEL/@improfPlotUI/improfPlotUI.m:377-378` : `loadobj`): `error('... \n%s', 'ME.message')` - quotes around `ME.message` removed.
+* `VerifyDefaultFcnArgsFcn` (`setBgCalcOptsUI`/`setNoiseFiltOptsUI`): added verification `isnumeric(x) && isreal(x)`.
+
+modified:      +dmGEL/@gelData/setBgCalcOptsUI.m
+modified:      +dmGEL/@gelData/setNoiseFiltOptsUI.m
+modified:      +dmGEL/@improfPlotUI/improfPlotUI.m
+==========================================================================
+
