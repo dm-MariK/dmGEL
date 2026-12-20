@@ -1,11 +1,19 @@
 function sxsFlag = getIntensity(obj, BW)
 sxsFlag = true;
+% An empty mask means the selection lies entirely outside the image
+if ~any(BW(:))
+    warndlg('The selection lies outside the image. Nothing to measure.', ...
+        'Empty selection', 'modal');
+    sxsFlag = false;
+    return
+end
 if isempty(obj.GelDataObj.ImgBackGround)
     msg = {'Can not acquire an Intensity of the Selection.', ...
         'The Image BackGround has not been calculated. Calculate and subtract a BackGround first.', ...
         'You can do that from the context menu of the bigest band''s selection.'};
     warndlg(msg, 'No Image BackGround', 'modal');
     sxsFlag = false;
+    return
 end
 
 val = obj.GelDataObj.getInt(BW); % val will be empty if no Img BG calculated

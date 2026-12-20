@@ -18,21 +18,25 @@ obj.updateViewUImenu;
 obj.toggleBotPan;
 
 % Find, display and select in View menu the most processed gel Image.
-if ~isempty(obj.GelDataObj.BGCorrectedImg) 
-    set(obj.hBGCorrected, 'Checked', 'on');
-    imshow(obj.GelDataObj.BGCorrectedImg, 'Parent', obj.hAxes);
+if ~isempty(obj.GelDataObj.BGCorrectedImg)
+    obj.selectImg2ViewByTag(obj.BGCorrectedImageViewItem_Tag);
+    %set(obj.hBGCorrected, 'Checked', 'on');
+    %imshow(obj.GelDataObj.BGCorrectedImg, 'Parent', obj.hAxes);
 
 elseif ~isempty(obj.GelDataObj.FilteredImg)
-    set(obj.hFiltered, 'Checked', 'on');
-    imshow(obj.GelDataObj.FilteredImg, 'Parent', obj.hAxes);
+    obj.selectImg2ViewByTag(obj.FilteredImageViewItem_Tag);
+    %set(obj.hFiltered, 'Checked', 'on');
+    %imshow(obj.GelDataObj.FilteredImg, 'Parent', obj.hAxes);
 
 elseif ~isempty(obj.GelDataObj.GrayScaledImg)
-    set(obj.hGrayScaled, 'Checked', 'on');
-    imshow(obj.GelDataObj.GrayScaledImg, 'Parent', obj.hAxes);
+    obj.selectImg2ViewByTag(obj.GrayScaledImageViewItem_Tag);
+    %set(obj.hGrayScaled, 'Checked', 'on');
+    %imshow(obj.GelDataObj.GrayScaledImg, 'Parent', obj.hAxes);
 
 elseif ~isempty(obj.GelDataObj.OriginalImg)
-    set(obj.hOriginal, 'Checked', 'on');
-    imshow(obj.GelDataObj.OriginalImg, 'Parent', obj.hAxes);
+    obj.selectImg2ViewByTag(obj.OriginalImageViewItem_Tag);
+    %set(obj.hOriginal, 'Checked', 'on');
+    %imshow(obj.GelDataObj.OriginalImg, 'Parent', obj.hAxes);
 end
 
 % Re-create the axtoolbar.

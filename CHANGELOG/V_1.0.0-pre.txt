@@ -75,3 +75,32 @@ modified:      +dmGEL/@gelui/updateViewUImenu.m
 modified:      +dmGEL/@gelui/gelui.m
 ==========================================================================
 
+0.9.9-9 2026-12-20 : cosmetic fixes
+-----------------------------------
+* `+dmGEL/@improfPlotUI/exportProfiles.m:77` : errordlg header fixed, was "Can not save Session to the file".
+* `+dmGEL/@gelData/gelData.m:344-345` : `ME.message` in `error` was enclosed to `''`, fixed.
+* `+dmGEL/@gelui/refreshAll.m:21-36` (after Load Session) : selects one item in the View menu but does not deselect the previously chosen one, so it is possible to have two items selected. Switched to `selectImg2ViewByTag()` usage.
+* `+dmGEL/@gelui/calcBG.m:2-8` : `return` after `warndlg` is added.
+* `+dmGEL/@improfPlotUI/poltData.m:47` : `[r, c] = size(Img)` changed to `[r, c, ~] = size(Img)`. `[r, c] = size(Img)` for RGB `SelectionImg` returns `c = 3*cols`, so the horizontal track line is three times longer (hidden by XLim).
+* `+dmGEL/roiPolygon.m` two fixes:
+    * line 44 : `hGELUI = [];` changed to `hGELUI = dmGEL.gelui.empty;`
+    Only handle objects have `isvalid`. For double (`[]` is double by default), MATLAB throws an error like "Undefined function 'isvalid' for input arguments of type 'double'". This means that if delete is called before the constructor has reached `obj.hGELUI = geluiObj`, `hGELUI` is still `[]` inside the destructor, and `isvalid([])` fails.
+    * line 340 : `~isvalid(obj.hGELUI)` changed to `isempty(obj.hGELUI) || ~isvalid(obj.hGELUI)`. 
+    `isvalid` on an empty array of objects does not fail, but returns an empty logical 0x0. Then `~isvalid(obj.hGELUI)` is also empty, and `if []` is considered false in MATLAB.
+* `+dmGEL/+dmAUX/helpdlgWithCopyOption.m:25,30-36` : function `copyHelpText()` now uses the dialog `message` argument (passed to helpdlgWithCopyOption()) instead of uicontrol's handle.
+* `+dmGEL/@gelui/getIntensity.m` : Returns without further calculations if either condition is met: 
+    1) selection mask is empty (An empty mask means the selection lies entirely outside the image.),
+    2) no Image BackGround is been calculated.
+* `+dmGEL/@improfPlotUI/improfPlotUI.m` : `updateData()` method : returns at very beginning if `selectionMask` is empty.
+
+modified:      +dmGEL/+dmAUX/helpdlgWithCopyOption.m
+modified:      +dmGEL/@gelData/gelData.m
+modified:      +dmGEL/@gelui/calcBG.m
+modified:      +dmGEL/@gelui/getIntensity.m
+modified:      +dmGEL/@gelui/refreshAll.m
+modified:      +dmGEL/@improfPlotUI/exportProfiles.m
+modified:      +dmGEL/@improfPlotUI/improfPlotUI.m
+modified:      +dmGEL/@improfPlotUI/poltData.m
+modified:      +dmGEL/roiPolygon.m
+==========================================================================
+

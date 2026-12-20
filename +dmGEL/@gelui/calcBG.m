@@ -4,6 +4,7 @@ if isempty(obj.GelDataObj.FilteredImg)
         'The Image is not filtered. Apply noise filter first by:', ...
         '"Image --> Filter Noise"'};
     warndlg(msg, 'No Filtered Image', 'modal');
+    return
 end
 obj.GelDataObj.bgCorrect(pos);
 obj.updateViewUImenu;

@@ -44,7 +44,7 @@ obj.hPlot_6 = plot_profiles(obj.hAxes_6, obj.PflsVertRight, title_txt);
         % switch the axes to 'add' mode on new 'children' drawing
         set(h_axes, 'NextPlot', 'add');
         % add the profiles' tracks
-        [r, c] = size(Img);
+        [r, c, ~] = size(Img);
         plot(h_axes, [1; c], [obj.YCntr; obj.YCntr], ... % Horizontal central
             'LineWidth', dmGEL.Constants.SelectionTrackLineWidth, ...
             'Color', dmGEL.Constants.SelectionTrackColor);

@@ -74,6 +74,6 @@ try
 catch ME
     msg = sprintf('Can not save Intensity Profiles to the file: \n%s\n%s', ...
         selectedFile, ME.message);
-        errordlg(msg, 'Can not save Session to the file', 'modal');
+        errordlg(msg, 'Can not save Intensity Profiles to the file', 'modal');
 end
 end

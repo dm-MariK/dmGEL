@@ -22,12 +22,15 @@ set(hHelp, 'Resize', 'on');
 % add Context menu
 hMessageBox = findobj(hHelp, 'Tag', 'MessageBox');
 hHlpCM  = uicontextmenu(hHelp);
-uimenu(hHlpCM, 'Text', 'Copy help info', 'MenuSelectedFcn', @(~,~) copyHelpText(hMessageBox));
+uimenu(hHlpCM, 'Text', 'Copy help info', 'MenuSelectedFcn', @(~,~) copyHelpText(message));
 set(hHelp, 'ContextMenu', hHlpCM);
 set(hMessageBox, 'ContextMenu', hHlpCM);
 end
 
-function copyHelpText(hMB)
-txt = get(hMB, 'String');
-clipboard('copy', strjoin(txt, newline));
+function copyHelpText(msg)
+% Accept char, char matrix, cellstr or string
+if ischar(msg)
+    msg = cellstr(msg);
+end
+clipboard('copy', strjoin(cellstr(msg), newline));
 end

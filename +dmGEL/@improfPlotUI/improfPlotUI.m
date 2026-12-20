@@ -284,6 +284,9 @@ classdef  improfPlotUI < matlab.mixin.SetGet
 
         %% Method to update Data and Charts
         function updateData(obj, GelDataObj, selectionMask)
+            if ~any(selectionMask(:))
+                return  % nothing to profile; keep the previous profiles
+            end
             % Make required calculations; update vals of the corresponding properties.
             obj.prepImgs(GelDataObj, selectionMask);
             obj.calcPfls(GelDataObj, selectionMask);

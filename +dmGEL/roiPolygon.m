@@ -41,7 +41,7 @@ classdef roiPolygon < impoly
         hBodyCmenu;
         hVertexCmenu;
         % handle to the related gelui Object containing Axes
-        hGELUI = [];
+        hGELUI = dmGEL.gelui.empty;
     end % properties (Transient)
 
     properties (Dependent, SetAccess = private)
@@ -337,7 +337,7 @@ classdef roiPolygon < impoly
             if dmGEL.Constants.DebugMode
                 disp('  --> roiPolygon : Delete method');
             end
-            if ~isvalid(obj.hGELUI)
+            if isempty(obj.hGELUI) || ~isvalid(obj.hGELUI)
                 delete@impoly(obj);
                 return
             end

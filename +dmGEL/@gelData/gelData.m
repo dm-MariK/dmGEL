@@ -342,7 +342,7 @@ classdef gelData < handle
                     obj.loadSavedData(dataStruct);
                 catch ME
                     error('dmGEL.gelData : loadobj() : \n%s', ...
-                        'ME.message');
+                        ME.message);
                 end
             end
         end % loadobj
