@@ -116,3 +116,22 @@ modified:      +dmGEL/@gelData/gelData.m
 modified:      +dmGEL/@gelui/calcBG.m
 modified:      +dmGEL/@gelui/filterNoise.m
 ==========================================================================
+
+0.9.9-11 2026-12-20 : major +dmGEL/@gelData/loadSavedData.m fix
+---------------------------------------------------------------
+* `+dmGEL/@gelData/loadSavedData.m`
+An object is considered minimally internally consistent if 2 conditions are met:
+    1) `FiltFcn` and `BGcalcFcn` are NOT empty;
+    2) If `GrayScaledImg` is not empty, then `OriginalImage` must also be NOT empty. 
+        * "Incorrect" `FilteredImg` and `ImgBackGround` will be discarded at the loading stage, because are loaded after `GrayScaledImg` via a try-catch block. 
+        * Checking `FiltFcn` and `BGcalcFcn` in the loaded `struct`: if the function is missing or "wrong", its arguments are also not loaded from the `struct`; fall back to Default for the function itself and its arguments - Default is taken from `dmGEL.Constants`. 
+        * There must always be `OriginalImage` if `GrayScaledImg` is not empty. If it is missing, take a copy of `GrayScaledImg`. 
+        * If `OriginalImage` exists and `GrayScaledImg` is empty, then recreate `GrayScaledImg` from the existing `OriginalImage`.
+
+* `+dmGEL/@gelData/gelData.m` : set method for `GrayScaledImg` now accepts 'uint8' or empty only.
+
+modified:            +dmGEL/@gelData/gelData.m
+modified:            +dmGEL/@gelData/loadSavedData.m
+old version kept as: +dmGEL/@gelData/loadSavedData.bac
+==========================================================================
+

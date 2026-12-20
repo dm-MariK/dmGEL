@@ -2,46 +2,113 @@ function loadSavedData(obj, s)
 % Method to load saved class data from struct.
 % This is to prevent loadobj() method from being called recursively.
 % The object will be constructed on load.
+%
+% An object is considered minimally internally consistent if 2 conditions
+% are met: 
+% 1) `FiltFcn` and `BGcalcFcn` are NOT empty;
+% 2) If `GrayScaledImg` is not empty, then `OriginalImage` must also be NOT
+% empty.
+%
+%  * "Incorrect" `FilteredImg` and `ImgBackGround` will be discarded at the
+%  loading stage, because are loaded after `GrayScaledImg` via a try-catch
+%  block. 
+%  * Checking `FiltFcn` and `BGcalcFcn` in the loaded `struct`: if the
+%  function is missing or "wrong", its arguments are also not loaded from
+%  the `struct`; fall back to Default for the function itself and its
+%  arguments - Default is taken from `dmGEL.Constants`. 
+%  * There must always be `OriginalImage` if `GrayScaledImg` is not empty. 
+%  If it is missing, take a copy of `GrayScaledImg`.  
+%  * If `OriginalImage` exists and `GrayScaledImg` is empty, then recreate
+%  `GrayScaledImg` from the existing `OriginalImage`. 
+
+if dmGEL.Constants.DebugMode
+    disp('-------------------------------------------------------');
+    disp('gelDATA : loadSavedData() method is called');
+    disp('------------------------------------------');
+end
 
 if isfield(s, 'CLASS') && isequal(s.CLASS, dmGEL.gelData.CLASS)
-    % ... logics to verify the DATA_VERSION
+    if dmGEL.Constants.DebugMode
+        disp('DATA_VERSION is:');
+        disp(s.DATA_VERSION);
+    end
+
+    % Logics to verify the DATA_VERSION
     if any((s.DATA_VERSION == [1, 1.1]))
+        % Clear derived images from the object.
+        obj.GrayScaledImg = [];
+        obj.FilteredImg = [];
+        obj.ImgBackGround = [];
+
         % Load properties's values for "standard" properties:
+        if dmGEL.Constants.DebugMode
+            disp('Starting to load properties from PROPS2SAVE ...');
+        end
         props2save_v1 = dmGEL.gelData.PROPS2SAVE;
         props2save = props2save_v1; % Ver 1 and 1.1 share same PROPS2SAVE list
         for k = 1:length(props2save)
             if isfield(s, props2save{k})
-                obj.(props2save{k}) = s.(props2save{k});
+                try
+                    obj.(props2save{k}) = s.(props2save{k});
+                catch ME
+                    if dmGEL.Constants.DebugMode
+                        disp(['Property: ', props2save{k}]);
+                        disp(ME.message);
+                    end
+                end
             end
         end
-        % Load functions:
-        obj.FiltFcn = str2func(s.FiltFcn);
-        obj.BGcalcFcn = str2func(s.BGcalcFcn);
-        % Load functions's args:
+
+        % Fix possible GrayScaledImg - OriginalImg inconsistency.
+        if isempty(obj.OriginalImg) && ~isempty(obj.GrayScaledImg)
+            if dmGEL.Constants.DebugMode
+                disp('OriginalImg is empty, copy it from GrayScaledImg');
+            end
+            obj.OriginalImg = obj.GrayScaledImg;
+        elseif isempty(obj.GrayScaledImg) && ~isempty(obj.OriginalImg)
+            if dmGEL.Constants.DebugMode
+                disp('GrayScaledImg is empty, while OriginalImg is not.');
+                disp('Reconstruct GrayScaledImg from OriginalImg');
+            end
+            [K, ~] = dmGEL.imArray2Gray8(obj.OriginalImg);
+            obj.GrayScaledImg = K;
+        end
+
+        % Load functions and their arguments:
         %
         % * Here come differences between versions 1 and 1.1 *
-        % First, ver. 1 stores FcnArgs as str and requires `eval` usage,
-        % while ver. 1.1 stores them 'as is', as cell arrays.
-        %
-        if isequal(s.DATA_VERSION, 1.1)
-            obj.FiltFcnArgs = s.FiltFcnArgs;
-            obj.BGcalcFcnArgs = s.BGcalcFcnArgs;
-        elseif isequal(s.DATA_VERSION, 1)
-            obj.FiltFcnArgs = eval(s.FiltFcnArgs);
-            % The second update from v 1 to 1.1 is the update of 'BGcalcFcnArgs'
-            % for 'dmGEL.bgRectImopen' from '{1.2, 1.2}' to '{[1.2 1.2]}'
+        % The first update from v 1 to 1.1 is the update of 'BGcalcFcnArgs'
+        % for 'dmGEL.bgRectImopen' from '{1.2, 1.2}' to '{[1.2 1.2]}'
+        % Thus, apply the fix on structure s:
+        if isequal(s.DATA_VERSION, 1) && isfield(s, 'BGcalcFcn') && ...
+                isfield(s, 'BGcalcFcnArgs') && ...
+                strcmp(s.BGcalcFcn, 'dmGEL.bgRectImopen')
+            if dmGEL.Constants.DebugMode
+                disp('* Fix BGcalcFcnArgs for dmGEL.bgRectImopen *');
+            end
+            
             bga = eval(s.BGcalcFcnArgs);
-            if strcmp(s.BGcalcFcn, 'dmGEL.bgRectImopen')
-                obj.BGcalcFcnArgs = {[bga{1} bga{2}]};
-            else
-                obj.BGcalcFcnArgs = bga;
+            s.BGcalcFcnArgs = ...
+                    dmGEL.dmAUX.cellArrayToString({[bga{1} bga{2}]});
+            if dmGEL.Constants.DebugMode
+                %disp('* Fix BGcalcFcnArgs for dmGEL.bgRectImopen *');
+                disp('Now BGcalcFcnArgs is:');
+                disp(s.BGcalcFcnArgs);
+                disp('* ---------------------------------------- *');
             end
         end
+        %
+        loadFcn('FiltFcn');
+        loadFcn('BGcalcFcn');
+        
         % Call refreshAll() method of Hgelui to make the gelui obj be
         % prepared for roiPolygon objecs construction.
         obj.Hgelui.refreshAll;
         
         % Reconstruct the array of roiPolygon objecs:
+        if dmGEL.Constants.DebugMode
+            disp('Starting to reconstruct the array of roiPolygon objecs');
+        end
         delete(obj.HroiArr);
         obj.HroiArr = dmGEL.roiPolygon.empty;
         if isfield(s, 'HroiArr')
@@ -59,8 +126,62 @@ if isfield(s, 'CLASS') && isequal(s.CLASS, dmGEL.gelData.CLASS)
     % Just loaded session is always considered to be saved.
     obj.IsSaved = true;
 
+    % Final debug message
+    if dmGEL.Constants.DebugMode
+        disp('All data is loaded. gelData object is:');
+        disp(obj)
+        disp('-------------------------------------------------------');
+    end
+
 else
     error('dmGEL.gelData : loadSavedData() : \n%s', ...
         'This is NOT saved gelData Object.');
 end
+
+    %% function to process FiltFcn and BGcalcFcn
+    function loadFcn(fcnName)
+        fcnArgsName = [fcnName, 'Args'];
+        if dmGEL.Constants.DebugMode
+            disp(['Loading ', fcnName, ' and ', fcnArgsName, ' ...']);
+        end
+        if isfield(s, fcnName)
+            try
+                obj.(fcnName) = str2func(s.(fcnName));
+                % Load functions's args:
+                % * Here come differences between versions 1 and 1.1 *
+                % Second, ver. 1 stores FcnArgs as str and requires `eval` usage,
+                % while ver. 1.1 stores them 'as is', as cell arrays.
+                if isequal(s.DATA_VERSION, 1.1)
+                    obj.(fcnArgsName) = s.(fcnArgsName);
+                elseif isequal(s.DATA_VERSION, 1)
+                    obj.(fcnArgsName) = eval(s.(fcnArgsName));
+                end
+                if dmGEL.Constants.DebugMode
+                    disp('Loaded: ');
+                    disp(obj.(fcnName));
+                    disp(obj.(fcnArgsName));
+                end
+            catch localME
+                obj.(fcnName) = dmGEL.Constants.(['Default', fcnName]);
+                obj.(fcnArgsName) = dmGEL.Constants.(['Default', fcnArgsName]);
+                if dmGEL.Constants.DebugMode
+                    disp('Error while loading:');
+                    disp(localME.message);
+                    disp([fcnName, ' and ', fcnArgsName, ' are set to their defaults:']);
+                    disp(obj.(fcnName));
+                    disp(obj.(fcnArgsName));
+                end
+            end
+        else
+            obj.(fcnName) = dmGEL.Constants.(['Default', fcnName]);
+            obj.(fcnArgsName) = dmGEL.Constants.(['Default', fcnArgsName]);
+            if dmGEL.Constants.DebugMode
+                disp([fcnName, ' is not found.']);
+                disp([fcnName, ' and ', fcnArgsName, ' are set to their defaults:']);
+                disp(obj.(fcnName));
+                disp(obj.(fcnArgsName));
+            end
+        end
+    end
+
 end

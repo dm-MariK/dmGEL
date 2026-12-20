@@ -227,7 +227,13 @@ classdef gelData < handle
             obj.OriginalImgFilePath = val; 
             obj.setModified;
         end
-        function set.GrayScaledImg(obj, val) 
+        function set.GrayScaledImg(obj, val)
+            % Accept only [] or uint8
+            if ~(isempty(val) || isa(val, 'uint8'))
+                error('dmGEL:gelData:badClass', ...
+                    'GrayScaledImg must be uint8 or [], got %s.', ...
+                    class(val));
+            end
             obj.GrayScaledImg = val; 
             obj.setModified;
         end
