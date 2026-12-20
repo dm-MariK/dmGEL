@@ -189,3 +189,11 @@ modified:      +dmGEL/@gelui/clearSession.m
 modified:      +dmGEL/@gelui/importImg.m
 ==========================================================================
 
+0.9.9-15 2026-12-20 : gelui.m : figCloseRequestFcn() fix
+--------------------------------------------------------
+`figCloseRequestFcn` is called not only from the cross window close button, but also from the menu **File → Exit** (`'MenuSelectedFcn', @obj.figCloseRequestFcn`). Then `src` is a uimenu, not a figure, and `delete(src)` deletes the menu item instead of the figure.
+* removed `delete(src)` from catch part of try-catch block. `gelui.delete()` removes `hFig` if it still exists.
+
+modified:      +dmGEL/@gelui/gelui.m
+==========================================================================
+

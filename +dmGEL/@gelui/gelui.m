@@ -607,7 +607,7 @@ classdef gelui < matlab.mixin.SetGet
         end % figResizeFcn()
         
         %% Figure's Close Request Function ('CloseRequestFcn')
-        function figCloseRequestFcn(obj, src, ~)
+        function figCloseRequestFcn(obj, ~, ~)
             if dmGEL.Constants.DebugMode
                 disp('File -> Exit || Close the Window');
             end
@@ -633,8 +633,7 @@ classdef gelui < matlab.mixin.SetGet
                 msg_opts = struct('WindowStyle','modal', 'Interpreter','tex');
                 hDlg = errordlg(msg, 'Corrupted session', msg_opts);
                 uiwait(hDlg);
-                delete(src);
-                delete(obj);
+                delete(obj); % gelui.delete() removes hFig if it still exists
             end
         end % figCloseRequestFcn()
         % ================================================================
