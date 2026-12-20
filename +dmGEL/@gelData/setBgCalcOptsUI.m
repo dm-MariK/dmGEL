@@ -7,7 +7,7 @@ names.RIGHT = 'yMult'; %y
 names.RIGHT_SUFFIX = ' (for height)';
 % Construct and adjust the UI:
 setUIobj = dmGEL.settingsUI1(names);
-setUIobj.DefaultFcn = dmGEL.Constants.DefaultBGcalcFcn;
+setUIobj.DefaultFcn = dmGEL.Constants.DefaultBGcalcFcn; % Must be set BEFORE setUIobj.Fcn !
 setUIobj.DefaultFcnArgs = dmGEL.Constants.DefaultBGcalcFcnArgs; % {[xMult, yMult]}
 setUIobj.Fcn = obj.BGcalcFcn;
 setUIobj.FcnArgs = obj.BGcalcFcnArgs;

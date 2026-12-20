@@ -144,3 +144,22 @@ old version kept as: +dmGEL/@gelData/loadSavedData.bac
 modified:      +dmGEL/@gelui/refreshAll.m
 ==========================================================================
 
+0.9.9-12 2026-12-20 : FiltFcnArgs /  BGcalcFcnArgs is always cell arrays
+------------------------------------------------------------------------
+* `DATA_VERSION` is set to `1.2`. Since in ver. 0.9.9 `FiltFcnArgs` and `BGcalcFcnArgs` was stored as strings in `*.dmgelmat` files and `DATA_VERSION` was 1.1
+* `+dmGEL/@gelData/loadSavedData.m` : 
+    * `iscell(args)` verification is added for all cases/DATA_VERSIONs; reset to {} for custom function and to default (from `dmGEL.Constants`) for default function. `warndlg` + `uiwait` is added for such case. - New nested function: `fixArgs()`.
+    * try-catch block is added for `s.DATA_VERSION == [1, 1.1]` arguments and for 'dmGEL.bgRectImopen' arguments from DATA_VERSION 1.
+* `+dmGEL/@gelData/gelData.m` : set methods for `FiltFcnArgs` and `BGcalcFcnArgs` that allow cell arrays as values only.
+* `+dmGEL/settingsUI1.m` : 
+    * `usrFcnArgsEdtCallback()` : added verification whether `obj.FcnArgs` value will always be set to cell array - additional verification `if ~iscell(args)` after the `args = eval(str);` (for str obtained from the uicontrol) in try part of try-catch block.
+    * set method for `FcnArgs`,  which ensures that there will always be a cell array inside the UI. 
+    * set method for `Fcn`, which ensures that there will always be a correct function.
+
+modified:      +dmGEL/@gelData/gelData.m
+modified:      +dmGEL/@gelData/loadSavedData.m
+modified:      +dmGEL/@gelData/setBgCalcOptsUI.m
+modified:      +dmGEL/@gelData/setNoiseFiltOptsUI.m
+modified:      +dmGEL/settingsUI1.m
+==========================================================================
+

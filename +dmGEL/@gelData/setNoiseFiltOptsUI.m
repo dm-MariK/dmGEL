@@ -7,7 +7,7 @@ names.RIGHT = 'Height'; %y
 names.RIGHT_SUFFIX = '';
 % Construct and adjust the UI:
 setUIobj = dmGEL.settingsUI1(names);
-setUIobj.DefaultFcn = dmGEL.Constants.DefaultFiltFcn;
+setUIobj.DefaultFcn = dmGEL.Constants.DefaultFiltFcn; % Must be set BEFORE setUIobj.Fcn !
 setUIobj.DefaultFcnArgs = dmGEL.Constants.DefaultFiltFcnArgs;
 setUIobj.Fcn = obj.FiltFcn;
 setUIobj.FcnArgs = obj.FiltFcnArgs;

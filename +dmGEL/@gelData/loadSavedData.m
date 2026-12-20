@@ -34,7 +34,7 @@ if isfield(s, 'CLASS') && isequal(s.CLASS, dmGEL.gelData.CLASS)
     end
 
     % Logics to verify the DATA_VERSION
-    if any((s.DATA_VERSION == [1, 1.1]))
+    if any((s.DATA_VERSION == [1, 1.1, 1.2]))
         % Clear derived images from the object.
         obj.GrayScaledImg = [];
         obj.FilteredImg = [];
@@ -45,7 +45,7 @@ if isfield(s, 'CLASS') && isequal(s.CLASS, dmGEL.gelData.CLASS)
             disp('Starting to load properties from PROPS2SAVE ...');
         end
         props2save_v1 = dmGEL.gelData.PROPS2SAVE;
-        props2save = props2save_v1; % Ver 1 and 1.1 share same PROPS2SAVE list
+        props2save = props2save_v1; % Ver 1, 1.1 and 1.2 share same PROPS2SAVE list
         for k = 1:length(props2save)
             if isfield(s, props2save{k})
                 try
@@ -77,8 +77,10 @@ if isfield(s, 'CLASS') && isequal(s.CLASS, dmGEL.gelData.CLASS)
         % Load functions and their arguments:
         %
         % * Here come differences between versions 1 and 1.1 *
-        % The first update from v 1 to 1.1 is the update of 'BGcalcFcnArgs'
+        % The update from v 1 to 1.1 is the update of 'BGcalcFcnArgs'
         % for 'dmGEL.bgRectImopen' from '{1.2, 1.2}' to '{[1.2 1.2]}'
+        % (This update is inherited by v 1.2, so this is the unique feature 
+        % of v 1 only.)
         % Thus, apply the fix on structure s:
         if isequal(s.DATA_VERSION, 1) && isfield(s, 'BGcalcFcn') && ...
                 isfield(s, 'BGcalcFcnArgs') && ...
@@ -86,10 +88,18 @@ if isfield(s, 'CLASS') && isequal(s.CLASS, dmGEL.gelData.CLASS)
             if dmGEL.Constants.DebugMode
                 disp('* Fix BGcalcFcnArgs for dmGEL.bgRectImopen *');
             end
-            
-            bga = eval(s.BGcalcFcnArgs);
-            s.BGcalcFcnArgs = ...
+            try
+                bga = eval(s.BGcalcFcnArgs);
+                s.BGcalcFcnArgs = ...
                     dmGEL.dmAUX.cellArrayToString({[bga{1} bga{2}]});
+            catch ME
+                s.BGcalcFcnArgs = {[1.2 1.2]};
+                if dmGEL.Constants.DebugMode
+                    disp('Error while fixing BGcalcFcnArgs:');
+                    disp(ME.message);
+                    disp('Fall back to recommended defaults.')
+                end
+            end
             if dmGEL.Constants.DebugMode
                 %disp('* Fix BGcalcFcnArgs for dmGEL.bgRectImopen *');
                 disp('Now BGcalcFcnArgs is:');
@@ -148,14 +158,21 @@ end
             try
                 obj.(fcnName) = str2func(s.(fcnName));
                 % Load functions's args:
-                % * Here come differences between versions 1 and 1.1 *
-                % Second, ver. 1 stores FcnArgs as str and requires `eval` usage,
-                % while ver. 1.1 stores them 'as is', as cell arrays.
-                if isequal(s.DATA_VERSION, 1.1)
-                    obj.(fcnArgsName) = s.(fcnArgsName);
-                elseif isequal(s.DATA_VERSION, 1)
-                    obj.(fcnArgsName) = eval(s.(fcnArgsName));
+                % * Here come differences between versions 1/1.1 and 1.2 *
+                % Ver. 1 and 1.1 store FcnArgs as str and requires `eval` usage,
+                % while ver. 1.2 stores them 'as is', as cell arrays.
+                %if isequal(s.DATA_VERSION, 1.2)
+                if s.DATA_VERSION >= 1.2
+                    args = s.(fcnArgsName);
+                elseif any((s.DATA_VERSION == [1, 1.1]))
+                    try
+                        args = eval(s.(fcnArgsName));
+                    catch
+                        args = []; % to force fix-up by fixArgs()
+                    end
                 end
+                args = fixArgs(args, fcnName, fcnArgsName);
+                obj.(fcnArgsName) = args;
                 if dmGEL.Constants.DebugMode
                     disp('Loaded: ');
                     disp(obj.(fcnName));
@@ -180,6 +197,36 @@ end
                 disp([fcnName, ' and ', fcnArgsName, ' are set to their defaults:']);
                 disp(obj.(fcnName));
                 disp(obj.(fcnArgsName));
+            end
+        end
+    end
+
+    %% function to fix args for FiltFcn and BGcalcFcn
+    function args = fixArgs(args, fcnName, fcnArgsName)
+        if ~iscell(args)
+            % At this stage, either obj.(fcnName) is already correct
+            % or code has already fall in try block earlier and never reach
+            % this verification.
+            if isequal(obj.(fcnName), dmGEL.Constants.(['Default', fcnName]))
+                args = dmGEL.Constants.(['Default', fcnArgsName]);
+                warn_str = {...
+                    [fcnArgsName, ' is not a cell array.']; 
+                    ['It is reset to Default', fcnArgsName, '.'];
+                    'You can fix it manually later in the Settings menu.'
+                    };
+                hDlg = warndlg(warn_str, ['Wrong ', fcnArgsName, ' format'], ...
+                    'modal');
+                uiwait(hDlg)
+            else
+                args = {};
+                warn_str = {...
+                    [fcnArgsName, ' is not a cell array.']; 
+                    'It is reset to {} (empty cell array).';
+                    'You should fix it manually in the Settings menu for your function.' ...
+                    };
+                hDlg = warndlg(warn_str, ['Wrong ', fcnArgsName, ' format'], ...
+                    'modal');
+                uiwait(hDlg)
             end
         end
     end

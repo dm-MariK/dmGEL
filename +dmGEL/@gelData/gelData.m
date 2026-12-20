@@ -68,7 +68,7 @@ classdef gelData < handle
         
         %% 'Signature' of saved object's data
         CLASS = 'dmGEL.gelData';
-        DATA_VERSION = 1.1;
+        DATA_VERSION = 1.2;
         PROPS2SAVE = {'OriginalImg', ...
             'OriginalImgFilePath', ...
             'GrayScaledImg', ...
@@ -271,7 +271,11 @@ classdef gelData < handle
             obj.FiltFcn = val; 
             obj.setModified;
         end
-        function set.FiltFcnArgs(obj, val) 
+        function set.FiltFcnArgs(obj, val)
+            if ~iscell(val)
+                error('dmGEL:gelData:badArgs', ...
+                    'FiltFcnArgs must be a cell array, got %s.', class(val));
+            end
             obj.FiltFcnArgs = val; 
             obj.setModified;
         end
@@ -279,7 +283,11 @@ classdef gelData < handle
             obj.BGcalcFcn = val; 
             obj.setModified;
         end
-        function set.BGcalcFcnArgs(obj, val) 
+        function set.BGcalcFcnArgs(obj, val)
+            if ~iscell(val)
+                error('dmGEL:gelData:badArgs', ...
+                    'BGcalcFcnArgs must be a cell array, got %s.', class(val));
+            end
             obj.BGcalcFcnArgs = val; 
             obj.setModified;
         end
@@ -308,13 +316,13 @@ classdef gelData < handle
             % Process functions:
             s.FiltFcn = func2str(obj.FiltFcn);
             s.BGcalcFcn = func2str(obj.BGcalcFcn);
-            % Process functions's args (ver. 1.1, store as is):
+            % Process functions's args (ver. 1.2, store as is):
             s.FiltFcnArgs = obj.FiltFcnArgs;
             s.BGcalcFcnArgs = obj.BGcalcFcnArgs;
             %s.FiltFcnArgs = ...
-            %dmGEL.dmAUX.cellArrayToString(obj.FiltFcnArgs); %ver. 1
+            %dmGEL.dmAUX.cellArrayToString(obj.FiltFcnArgs); %v. 1 and 1.1
             %s.BGcalcFcnArgs = ...
-            %dmGEL.dmAUX.cellArrayToString(obj.BGcalcFcnArgs); %ver. 1
+            %dmGEL.dmAUX.cellArrayToString(obj.BGcalcFcnArgs);%v. 1 and 1.1
             % --------------------------------------------------------
             % Process the array of roiPolygon objecs:
             obj.fixHroiArr;

@@ -84,6 +84,25 @@ classdef settingsUI1 < matlab.mixin.SetGet
         VerifyDefaultFcnArgsFcn = @(x) isscalar(x);
         % ------------------------------------------------------
     end %properties (Transient)
+    %% Fcn and FcnArgs set method
+    methods
+        function set.Fcn(obj, val)
+            try
+                func2str(val);
+                obj.Fcn = val;
+            catch
+                obj.Fcn = obj.DefaultFcn;
+            end
+        end
+        function set.FcnArgs(obj, val)
+            if ~iscell(val)
+                obj.FcnArgs = {};
+            else
+                obj.FcnArgs = val; 
+            end
+        end
+    end %methods
+    % ------------------------------------------------------
     %% Indices of <LEFT> and <RIGHT> arguments
     properties (Transient)
         LEFT_ARG_IDX = 1;
@@ -627,7 +646,7 @@ classdef settingsUI1 < matlab.mixin.SetGet
         % corresponding class properties.
         function initUI(obj)
             % Set up uicontrols according to the obj properties values.
-            if isequal(obj.Fcn, obj.DefaultFcn) && ...
+            if isequal(obj.Fcn, obj.DefaultFcn) && iscell(obj.FcnArgs) && ...
                     numel(obj.FcnArgs) == 1 && numel(obj.FcnArgs{1}) == 2
             % obj uses default fcn and default fcn args format
                 % Adjust Radiobuttons to reflect this:
@@ -913,8 +932,12 @@ classdef settingsUI1 < matlab.mixin.SetGet
             end
             % The String is non-empty
             try
-                obj.FcnArgs = eval(str);
-                fcnArgsStr = dmGEL.dmAUX.cellArrayToString(obj.FcnArgs);
+                args = eval(str);
+                if ~iscell(args)
+                    error('dmGEL:settingsUI1:badArgs', 'Args must be a cell array.');
+                end
+                fcnArgsStr = dmGEL.dmAUX.cellArrayToString(args);
+                obj.FcnArgs = args;
                 set(obj.hUsrFcnArgsEdt, 'String', fcnArgsStr);
                 %
                 set(src, 'BackgroundColor', [1 1 1]); % white BG for the Edit 
