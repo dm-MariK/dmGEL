@@ -207,7 +207,8 @@ uicontrol('Parent', fig, ...
                 hImage = findobj(obj.hAxes, 'Type', 'image');
                 delete(hImage);
                 obj.toggleBotPan;
-                set(obj.hFig, 'Name', 'dmGEL: < No Image Loaded >');
+                %set(obj.hFig, 'Name', 'dmGEL: < No Image Loaded >');
+                set(obj.hFig, 'Name', obj.GelDataObj.SessionName); % updated by GelDataObj.clearImages()
             end
             if get(bandCkb, 'Value') % clear band selections
                 delete(obj.GelDataObj.HroiArr); % <------------------------- UNDER DEVELOPMENT !!!

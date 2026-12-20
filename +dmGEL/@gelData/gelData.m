@@ -185,6 +185,10 @@ classdef gelData < handle
             obj.FilteredImg = [];
             obj.ImgBackGround = [];
             %obj.BGCorrectedImg = [];
+
+            % Construct and set SessionName stub
+            createdAt = char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm'));
+            obj.SessionName = sprintf('dmGEL: < No Image Loaded > [%s]', createdAt);
         end %clearImages
         
         % ----------------------------------------------------------------
@@ -233,6 +237,10 @@ classdef gelData < handle
                 error('dmGEL:gelData:badClass', ...
                     'GrayScaledImg must be uint8 or [], got %s.', ...
                     class(val));
+            end
+            if ~ismatrix(val) || ~isreal(val)
+                error('dmGEL:gelData:badSize', ...
+                    'GrayScaledImg must be a real 2-D array.');
             end
             obj.GrayScaledImg = val; 
             obj.setModified;

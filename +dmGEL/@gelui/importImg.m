@@ -22,8 +22,10 @@ end
 obj.GelDataObj.importImg(I, K)
 obj.GelDataObj.OriginalImgFilePath = fullPath;
 
-% Set Session name - STUB! - append current date and time!
-sessionName = ['dmGEL: ', name];
+% Set Session name (with current date and time)
+createdAt = char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm'));
+sessionName = sprintf('dmGEL: %s [%s]', name, createdAt);
+%sessionName = ['dmGEL: ', name];
 % -----------------
 obj.GelDataObj.SessionName = sessionName;
 set(obj.hFig, 'Name', sessionName);

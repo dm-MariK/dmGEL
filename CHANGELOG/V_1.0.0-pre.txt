@@ -170,3 +170,22 @@ modified:      +dmGEL/settingsUI1.m
 modified:      +dmGEL/@gelData/gelData.m
 ==========================================================================
 
+0.9.9-14 2026-12-20 : second major +dmGEL/@gelData/loadSavedData.m fix
+----------------------------------------------------------------------
+Fixed:
+* Outdated data from previous session: call `clearImages()` gelData class method and reset other data. 
+* `SessionName` is now also updated by `clearImages()` gelData class method.
+* `OriginalImg` verification by `dmGEL.imArray2Gray8()` is added + `warndlg`.
+* `set.GrayScaledImg()` now verifies `if ~ismatrix(val) || ~isreal(val)`.
+* roiPolygon objects reconstruction is now wrapped to try-catch block for each roiPolygon struct; broken roiPolygon objects are being skipped.
+* Verification `isfield` for `s.DATA_VERSION` is added.
+
+* `+dmGEL/@gelui/clearSession.m` : `ctnueBtnPushed()` Callback now takes figure 'Name' from `obj.GelDataObj.SessionName`.
+* `+dmGEL/@gelui/importImg.m` now appends date and time to `SessionName`.
+
+modified:      +dmGEL/@gelData/gelData.m
+modified:      +dmGEL/@gelData/loadSavedData.m
+modified:      +dmGEL/@gelui/clearSession.m
+modified:      +dmGEL/@gelui/importImg.m
+==========================================================================
+

@@ -27,125 +27,165 @@ if dmGEL.Constants.DebugMode
     disp('------------------------------------------');
 end
 
-if isfield(s, 'CLASS') && isequal(s.CLASS, dmGEL.gelData.CLASS)
-    if dmGEL.Constants.DebugMode
-        disp('DATA_VERSION is:');
-        disp(s.DATA_VERSION);
-    end
-
-    % Logics to verify the DATA_VERSION
-    if any((s.DATA_VERSION == [1, 1.1, 1.2]))
-        % Clear derived images from the object.
-        obj.GrayScaledImg = [];
-        obj.FilteredImg = [];
-        obj.ImgBackGround = [];
-
-        % Load properties's values for "standard" properties:
-        if dmGEL.Constants.DebugMode
-            disp('Starting to load properties from PROPS2SAVE ...');
-        end
-        props2save_v1 = dmGEL.gelData.PROPS2SAVE;
-        props2save = props2save_v1; % Ver 1, 1.1 and 1.2 share same PROPS2SAVE list
-        for k = 1:length(props2save)
-            if isfield(s, props2save{k})
-                try
-                    obj.(props2save{k}) = s.(props2save{k});
-                catch ME
-                    if dmGEL.Constants.DebugMode
-                        disp(['Property: ', props2save{k}]);
-                        disp(ME.message);
-                    end
-                end
-            end
-        end
-
-        % Fix possible GrayScaledImg - OriginalImg inconsistency.
-        if isempty(obj.OriginalImg) && ~isempty(obj.GrayScaledImg)
-            if dmGEL.Constants.DebugMode
-                disp('OriginalImg is empty, copy it from GrayScaledImg');
-            end
-            obj.OriginalImg = obj.GrayScaledImg;
-        elseif isempty(obj.GrayScaledImg) && ~isempty(obj.OriginalImg)
-            if dmGEL.Constants.DebugMode
-                disp('GrayScaledImg is empty, while OriginalImg is not.');
-                disp('Reconstruct GrayScaledImg from OriginalImg');
-            end
-            [K, ~] = dmGEL.imArray2Gray8(obj.OriginalImg);
-            obj.GrayScaledImg = K;
-        end
-
-        % Load functions and their arguments:
-        %
-        % * Here come differences between versions 1 and 1.1 *
-        % The update from v 1 to 1.1 is the update of 'BGcalcFcnArgs'
-        % for 'dmGEL.bgRectImopen' from '{1.2, 1.2}' to '{[1.2 1.2]}'
-        % (This update is inherited by v 1.2, so this is the unique feature 
-        % of v 1 only.)
-        % Thus, apply the fix on structure s:
-        if isequal(s.DATA_VERSION, 1) && isfield(s, 'BGcalcFcn') && ...
-                isfield(s, 'BGcalcFcnArgs') && ...
-                strcmp(s.BGcalcFcn, 'dmGEL.bgRectImopen')
-            if dmGEL.Constants.DebugMode
-                disp('* Fix BGcalcFcnArgs for dmGEL.bgRectImopen *');
-            end
-            try
-                bga = eval(s.BGcalcFcnArgs);
-                s.BGcalcFcnArgs = ...
-                    dmGEL.dmAUX.cellArrayToString({[bga{1} bga{2}]});
-            catch ME
-                s.BGcalcFcnArgs = {[1.2 1.2]};
-                if dmGEL.Constants.DebugMode
-                    disp('Error while fixing BGcalcFcnArgs:');
-                    disp(ME.message);
-                    disp('Fall back to recommended defaults.')
-                end
-            end
-            if dmGEL.Constants.DebugMode
-                %disp('* Fix BGcalcFcnArgs for dmGEL.bgRectImopen *');
-                disp('Now BGcalcFcnArgs is:');
-                disp(s.BGcalcFcnArgs);
-                disp('* ---------------------------------------- *');
-            end
-        end
-        %
-        loadFcn('FiltFcn');
-        loadFcn('BGcalcFcn');
-        
-        % Call refreshAll() method of Hgelui to make the gelui obj be
-        % prepared for roiPolygon objecs construction.
-        obj.Hgelui.refreshAll;
-        
-        % Reconstruct the array of roiPolygon objecs:
-        if dmGEL.Constants.DebugMode
-            disp('Starting to reconstruct the array of roiPolygon objecs');
-        end
-        delete(obj.HroiArr);
-        obj.HroiArr = dmGEL.roiPolygon.empty;
-        if isfield(s, 'HroiArr')
-            for k = 1:length(s.HroiArr)
-                position = s.HroiArr(k).Position;
-                color = s.HroiArr(k).Color;
-                obj.HroiArr(k) = dmGEL.roiPolygon(obj.Hgelui, position, color);
-            end
-        end
-    else
-        error('dmGEL.gelData : loadSavedData() : \n%s%s', ...
-            'Unrecognized DATA_VERSION: ', num2str(s.DATA_VERSION));
-    end
-
-    % Just loaded session is always considered to be saved.
-    obj.IsSaved = true;
-
-    % Final debug message
-    if dmGEL.Constants.DebugMode
-        disp('All data is loaded. gelData object is:');
-        disp(obj)
-        disp('-------------------------------------------------------');
-    end
-
-else
-    error('dmGEL.gelData : loadSavedData() : \n%s', ...
+if ~isfield(s, 'CLASS') || ~isequal(s.CLASS, dmGEL.gelData.CLASS)
+    error('dmGEL.gelData : loadSavedData() : \n%s\n%s', ...
+        'Wrong input data.', ...
         'This is NOT saved gelData Object.');
+end
+if ~isfield(s, 'DATA_VERSION')
+    error('dmGEL.gelData : loadSavedData() : \n%s', ...
+        'Unrecognized input data: field DATA_VERSION is absent.');
+end
+
+if dmGEL.Constants.DebugMode
+    disp('DATA_VERSION is:');
+    disp(s.DATA_VERSION);
+end
+
+% Verify the DATA_VERSION
+if ~any((s.DATA_VERSION == [1, 1.1, 1.2]))
+    error('dmGEL.gelData : loadSavedData() : \n%s%s', ...
+        'Unrecognized DATA_VERSION: ', num2str(s.DATA_VERSION));
+end
+
+% Clear images from the object and reset other data.
+obj.clearImages;
+obj.CollectDataToFile = false;
+obj.FileToCollectDataTo = '';
+obj.DispCalcDetails = true;
+
+% Load properties's values for "standard" properties:
+if dmGEL.Constants.DebugMode
+    disp('Starting to load properties from PROPS2SAVE ...');
+end
+props2save_v1 = dmGEL.gelData.PROPS2SAVE;
+props2save = props2save_v1; % Ver 1, 1.1 and 1.2 share same PROPS2SAVE list
+for k = 1:length(props2save)
+    if isfield(s, props2save{k})
+        try
+            obj.(props2save{k}) = s.(props2save{k});
+        catch ME
+            if dmGEL.Constants.DebugMode
+                disp(['Property: ', props2save{k}]);
+                disp(ME.message);
+            end
+        end
+    end
+end
+
+% Fix possible GrayScaledImg - OriginalImg inconsistency.
+if isempty(obj.OriginalImg) && ~isempty(obj.GrayScaledImg)
+    if dmGEL.Constants.DebugMode
+        disp('OriginalImg is empty, copy it from GrayScaledImg');
+    end
+    obj.OriginalImg = obj.GrayScaledImg;
+elseif isempty(obj.GrayScaledImg) && ~isempty(obj.OriginalImg)
+    if dmGEL.Constants.DebugMode
+        disp('GrayScaledImg is empty, while OriginalImg is not.');
+        disp('Try to reconstruct GrayScaledImg from OriginalImg');
+    end
+    try
+        [K, I] = dmGEL.imArray2Gray8(obj.OriginalImg);
+        obj.OriginalImg = I;
+        obj.GrayScaledImg = K;
+    catch ME
+        obj.OriginalImg = [];
+        obj.GrayScaledImg = [];
+        warnStr = {...
+            'Could not process the OriginalImg from file:';
+            ME.message;
+            '';
+            'Try to load an image of the supported forman from some image file';
+            'or WorkSpace variable using the File menu items. Also you can simply';
+            'Clear this Session completely from the File menu and start from scratch.'
+            };
+        hDlg = warndlg(warnStr, 'Incorrect OriginalImg format', 'modal');
+        uiwait(hDlg)
+    end
+    obj.FilteredImg = [];
+    obj.ImgBackGround = [];
+end
+
+% Load functions and their arguments:
+%
+% * Here come differences between versions 1 and 1.1 *
+% The update from v 1 to 1.1 is the update of 'BGcalcFcnArgs'
+% for 'dmGEL.bgRectImopen' from '{1.2, 1.2}' to '{[1.2 1.2]}'
+% (This update is inherited by v 1.2, so this is the unique feature
+% of v 1 only.)
+% Thus, apply the fix on structure s:
+if isequal(s.DATA_VERSION, 1) && isfield(s, 'BGcalcFcn') && ...
+        isfield(s, 'BGcalcFcnArgs') && ...
+        strcmp(s.BGcalcFcn, 'dmGEL.bgRectImopen')
+    if dmGEL.Constants.DebugMode
+        disp('* Fix BGcalcFcnArgs for dmGEL.bgRectImopen *');
+    end
+    try
+        bga = eval(s.BGcalcFcnArgs);
+        s.BGcalcFcnArgs = ...
+                    dmGEL.dmAUX.cellArrayToString({[bga{1} bga{2}]});
+    catch ME
+        s.BGcalcFcnArgs = {[1.2 1.2]};
+        if dmGEL.Constants.DebugMode
+            disp('Error while fixing BGcalcFcnArgs:');
+            disp(ME.message);
+            disp('Fall back to recommended defaults.')
+        end
+    end
+    if dmGEL.Constants.DebugMode
+        %disp('* Fix BGcalcFcnArgs for dmGEL.bgRectImopen *');
+        disp('Now BGcalcFcnArgs is:');
+        disp(s.BGcalcFcnArgs);
+        disp('* ---------------------------------------- *');
+    end
+end
+%
+loadFcn('FiltFcn');
+loadFcn('BGcalcFcn');
+
+% Call refreshAll() method of Hgelui to make the gelui obj be
+% prepared for roiPolygon objecs construction.
+obj.Hgelui.refreshAll;
+        
+% Reconstruct the array of roiPolygon objects:
+if dmGEL.Constants.DebugMode
+    disp('Starting to reconstruct the array of roiPolygon objects ...');
+end
+delete(obj.HroiArr);
+obj.HroiArr = dmGEL.roiPolygon.empty;
+if isfield(s, 'HroiArr')
+    rpoCnt = 1;
+    for k = 1:length(s.HroiArr)
+        try
+            position = s.HroiArr(k).Position;
+            color = s.HroiArr(k).Color;
+            %obj.HroiArr(k) = ...
+            obj.HroiArr(rpoCnt) = ...
+                dmGEL.roiPolygon(obj.Hgelui, position, color);
+            rpoCnt = rpoCnt + 1;
+        catch ME
+            if dmGEL.Constants.DebugMode
+                disp(['Error while loading roiPolygon No: ', num2str(k)]);
+                disp(ME.message);
+                disp('Skipping it.');
+            end
+        end
+    end
+    obj.fixHroiArr;
+else
+    if dmGEL.Constants.DebugMode
+        disp('No roiPolygon objects found. Nothing to reconstruct.');
+    end
+end
+
+% Just loaded session is always considered to be saved.
+obj.IsSaved = true;
+
+% Final debug message
+if dmGEL.Constants.DebugMode
+    disp('All data is loaded. gelData object is:');
+    disp(obj)
+    disp('-------------------------------------------------------');
 end
 
     %% function to process FiltFcn and BGcalcFcn
