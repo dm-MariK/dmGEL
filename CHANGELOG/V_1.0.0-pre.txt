@@ -134,4 +134,13 @@ modified:            +dmGEL/@gelData/gelData.m
 modified:            +dmGEL/@gelData/loadSavedData.m
 old version kept as: +dmGEL/@gelData/loadSavedData.bac
 ==========================================================================
+==========================================================================
+
+0.9.9-11 2026-12-20 : +dmGEL/@gelui/refreshAll.m : fix bug introduced by 0.9.9-9
+--------------------------------------------------------------------------------
+`refreshAll` first deletes all children of the axes (`delete(axesChildren)`), that is, it also deletes the image object. Previously, after this, `imshow` was called, and the image was created anew. Now `selectImg2ViewByTag` is called instead, but it only changes the `CData` of an already existing image: `findobj(..., 'Type', 'image')` returns an empty array, and `set([], 'CData', I)` silently does nothing.
+* Fix: fall back to initial logic, but add the code that un-selects all View menu items. It fix the possible case when two items is simultaneously selected.
+
+modified:      +dmGEL/@gelui/refreshAll.m
+==========================================================================
 

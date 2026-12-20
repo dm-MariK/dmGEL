@@ -17,26 +17,32 @@ obj.updateViewUImenu;
 % Switch Bottom Panel to its 'normal' mode.
 obj.toggleBotPan;
 
+% Unselect all View menu items to make it clear. 
+menuItems = obj.ViewModeItems;
+for i = 1:length(menuItems)
+    set(menuItems{i}, 'Checked', 'off');
+end
+
 % Find, display and select in View menu the most processed gel Image.
 if ~isempty(obj.GelDataObj.BGCorrectedImg)
-    obj.selectImg2ViewByTag(obj.BGCorrectedImageViewItem_Tag);
-    %set(obj.hBGCorrected, 'Checked', 'on');
-    %imshow(obj.GelDataObj.BGCorrectedImg, 'Parent', obj.hAxes);
+    %obj.selectImg2ViewByTag(obj.BGCorrectedImageViewItem_Tag);
+    set(obj.hBGCorrected, 'Checked', 'on');
+    imshow(obj.GelDataObj.BGCorrectedImg, 'Parent', obj.hAxes);
 
 elseif ~isempty(obj.GelDataObj.FilteredImg)
-    obj.selectImg2ViewByTag(obj.FilteredImageViewItem_Tag);
-    %set(obj.hFiltered, 'Checked', 'on');
-    %imshow(obj.GelDataObj.FilteredImg, 'Parent', obj.hAxes);
+    %obj.selectImg2ViewByTag(obj.FilteredImageViewItem_Tag);
+    set(obj.hFiltered, 'Checked', 'on');
+    imshow(obj.GelDataObj.FilteredImg, 'Parent', obj.hAxes);
 
 elseif ~isempty(obj.GelDataObj.GrayScaledImg)
-    obj.selectImg2ViewByTag(obj.GrayScaledImageViewItem_Tag);
-    %set(obj.hGrayScaled, 'Checked', 'on');
-    %imshow(obj.GelDataObj.GrayScaledImg, 'Parent', obj.hAxes);
+    %obj.selectImg2ViewByTag(obj.GrayScaledImageViewItem_Tag);
+    set(obj.hGrayScaled, 'Checked', 'on');
+    imshow(obj.GelDataObj.GrayScaledImg, 'Parent', obj.hAxes);
 
 elseif ~isempty(obj.GelDataObj.OriginalImg)
-    obj.selectImg2ViewByTag(obj.OriginalImageViewItem_Tag);
-    %set(obj.hOriginal, 'Checked', 'on');
-    %imshow(obj.GelDataObj.OriginalImg, 'Parent', obj.hAxes);
+    %obj.selectImg2ViewByTag(obj.OriginalImageViewItem_Tag);
+    set(obj.hOriginal, 'Checked', 'on');
+    imshow(obj.GelDataObj.OriginalImg, 'Parent', obj.hAxes);
 end
 
 % Re-create the axtoolbar.
