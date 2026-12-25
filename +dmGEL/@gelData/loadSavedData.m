@@ -32,9 +32,10 @@ if ~isfield(s, 'CLASS') || ~isequal(s.CLASS, dmGEL.gelData.CLASS)
         'Wrong input data.', ...
         'This is NOT saved gelData Object.');
 end
-if ~isfield(s, 'DATA_VERSION')
+if ~isfield(s, 'DATA_VERSION') && ~isnumeric(s.DATA_VERSION) && ... 
+        ~isscalar(s.DATA_VERSION) 
     error('dmGEL.gelData : loadSavedData() : \n%s', ...
-        'Unrecognized input data: field DATA_VERSION is absent.');
+        'Unrecognized input data: field DATA_VERSION is absent or wrong.');
 end
 
 if dmGEL.Constants.DebugMode
@@ -74,7 +75,25 @@ for k = 1:length(props2save)
 end
 
 % Fix possible GrayScaledImg - OriginalImg inconsistency.
-if isempty(obj.OriginalImg) && ~isempty(obj.GrayScaledImg)
+if ~isempty(obj.OriginalImg) && ~isempty(obj.GrayScaledImg)
+    % Validate OriginalImg format (not its size: GrayScaledImg may be
+    % cropped/rotated).
+    try
+        if dmGEL.Constants.DebugMode
+            disp('Both OriginalImg and GrayScaledImg are present.');
+            disp('Validate OriginalImg format');
+        end
+        [~, I] = dmGEL.imArray2Gray8(obj.OriginalImg);
+        obj.OriginalImg = I;
+    catch ME
+        if dmGEL.Constants.DebugMode
+            disp('Wrong OriginalImg format:');
+            disp(ME.message);
+            disp('Copy OriginalImg from GrayScaledImg');
+        end
+        obj.OriginalImg = obj.GrayScaledImg; % fall back to a copy
+    end
+elseif isempty(obj.OriginalImg) && ~isempty(obj.GrayScaledImg)
     if dmGEL.Constants.DebugMode
         disp('OriginalImg is empty, copy it from GrayScaledImg');
     end
@@ -125,7 +144,7 @@ if isequal(s.DATA_VERSION, 1) && isfield(s, 'BGcalcFcn') && ...
         s.BGcalcFcnArgs = ...
                     dmGEL.dmAUX.cellArrayToString({[bga{1} bga{2}]});
     catch ME
-        s.BGcalcFcnArgs = {[1.2 1.2]};
+        s.BGcalcFcnArgs = '{[1.2 1.2]}'; % keep the v1 string format for loadFcn()
         if dmGEL.Constants.DebugMode
             disp('Error while fixing BGcalcFcnArgs:');
             disp(ME.message);

@@ -222,4 +222,16 @@ is added to very beginnings of methods `getIntensity()` and `calcBG()`
 
 modified:      +dmGEL/roiPolygon.m
 ==========================================================================
+==========================================================================
+
+0.9.9-18 2026-12-25 : loadSavedData fixes
+-----------------------------------------
+* keep the v1 string format for loadFcn() fix. 
+If the `bgRectImopen` fix fails for version 1, the `catch` block writes the cell array `{[1.2 1.2]}` into `s.BGcalcFcnArgs`. However, for version 1, the subsequent `loadFcn` calls `eval(s.BGcalcFcnArgs)`, and `eval` fails when passed a cell array.
+* OriginalImg` additional verification is added. 
+If the file contains a normal `GrayScaledImg` and a corrupted `OriginalImg` (struct, char, 4-D), then the corrupted `OriginalImg` is loaded as is, and View → Original Image falls on `set(hImage, 'CData', ...)`.
+* add `isnumeric(s.DATA_VERSION) && isscalar(s.DATA_VERSION)` to the `isfield` check.
+
+modified:      +dmGEL/@gelData/loadSavedData.m
+==========================================================================
 
