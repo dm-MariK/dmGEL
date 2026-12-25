@@ -235,3 +235,12 @@ If the file contains a normal `GrayScaledImg` and a corrupted `OriginalImg` (str
 modified:      +dmGEL/@gelData/loadSavedData.m
 ==========================================================================
 
+0.9.9-19 2026-12-26 : settingsUI1 fixes
+---------------------------------------
+* validity flags are added (one per editable field) as private properties.
+* Apply Button state updater method is added. Enable Apply only when every editable field of the active mode is valid.
+* In each callback, instead of using `set(obj.hApplyBtn, 'Enable', 'on'/'off')`, a specific flag is set and `obj.updApplyBtn` is called.
+
+modified:      +dmGEL/settingsUI1.m
+==========================================================================
+
