@@ -722,9 +722,14 @@ classdef settingsUI1 < matlab.mixin.SetGet
                 % set up fcn and fcnArgs values.
                 set(obj.hUseDfltCkb, 'Enable', 'on'); % enable 'Use default fcn's Args' checkbox
                 obj.Fcn = obj.DefaultFcn;
+                % Custom fields are overwritten with valid default values below
+                obj.IsFcnValid  = true;
+                obj.IsArgsValid = true;
                 if get(obj.hUseDfltCkb, 'Value') %== true % 'Use default fcn's Args' is checked
                     % Set up fcnArgs value to its default:
                     obj.FcnArgs = obj.DefaultFcnArgs;
+                    obj.IsLeftValid  = true; % LEFT/RIGHT Edits get default values too
+                    obj.IsRightValid = true;
                     % Set <LEFT>/<RIGHT>Edits' Strings:
                     set(obj.hLEFT_Edt, 'String', ...
                         num2str(obj.FcnArgs{1}(obj.LEFT_ARG_IDX)));
@@ -758,8 +763,6 @@ classdef settingsUI1 < matlab.mixin.SetGet
                     % fix 0.9.9-19 2026-12-25
                     obj.IsLeftValid  = true;
                     obj.IsRightValid = true;
-                    obj.IsArgsValid  = true;
-                    obj.updApplyBtn;
                     set(obj.hLEFT_Edt, 'BackgroundColor', [1 1 1]); % white BG for the LEFT_Edit 
                     set(obj.hLEFT_Txt, 'ForegroundColor', [0 0 0]); % black font color for the LEFT_Txt
                     set(obj.hRIGHT_Edt, 'BackgroundColor', [1 1 1]); % white BG for the RIGHT_Edit 

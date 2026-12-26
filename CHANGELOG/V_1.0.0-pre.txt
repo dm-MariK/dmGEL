@@ -244,3 +244,13 @@ modified:      +dmGEL/@gelData/loadSavedData.m
 modified:      +dmGEL/settingsUI1.m
 ==========================================================================
 
+0.9.9-20 2026-12-26 : loadSavedData and settingsUI1 fixes
+---------------------------------------------------------
+* `loadSavedData` : correction `if ~isfield(s, 'DATA_VERSION') || ~isnumeric(s.DATA_VERSION) || ...
+        ~isscalar(s.DATA_VERSION)`
+* `settingsUI1` : fixes in `updUIvals` method, default-brunch (settingsUI1.m:720-790).
+
+modified:      +dmGEL/@gelData/loadSavedData.m
+modified:      +dmGEL/settingsUI1.m
+==========================================================================
+
