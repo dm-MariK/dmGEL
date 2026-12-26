@@ -8,10 +8,32 @@ filter = {'*.csv', 'Comma Separated Values (*.csv)'; ...
         '*.dat', 'DAT-files (*.dat)'; ...
         '*.txt', 'Text files (*.txt)'; ...
         '*.*','All Files (*.*)'};
-header = 'Select a file to export Intensity Profiles to as CSV';
 defname = 'Intensity_Profiles.csv';
-[fname, fpath] = uiputfile(filter, header, defname);
+
+choice = questdlg({'Export Intensity Profiles to:'; ...
+    '* an existing file (data will be appended to its end), or'; ...
+    '* a new file (an existing file with the same name will be overwritten).'},...
+    'Export Profiles', ...
+    'Append to existing file...', 'New file...', 'Cancel', 'New file...');
+switch choice
+    case 'Append to existing file...'
+        [fname, fpath] = uigetfile(filter, ...
+            'Select a CSV file to APPEND profiles to', defname);
+        appendMode = true;
+    case 'New file...'
+        [fname, fpath] = uiputfile(filter, ...
+            'Select a file to save Intensity Profiles as CSV');
+        appendMode = false; % overwrite: matches the "Replace?" confirmation
+    otherwise
+        return
+end
 if isequal(fname, 0) % cancelled by user
+    return
+end
+selectedFile = fullfile(fpath, fname);
+
+if appendMode && ~isfile(selectedFile)
+    errordlg({'The file does not exist:', selectedFile}, 'File not found', 'modal');
     return
 end
 
@@ -66,11 +88,11 @@ else
 end
 
 %% Try to export
-selectedFile = fullfile(fpath, fname);
+
 try
     % cellArrayToCSV(cellArray, filename, numPrecFmt, isComplexSrings, appendMode)
     dmGEL.dmAUX.cellArrayToCSV(dataCell, selectedFile, ...
-        dmGEL.Constants.PflsExportNumPrecisionORformat, false, true)
+        dmGEL.Constants.PflsExportNumPrecisionORformat, false, appendMode);
 catch ME
     msg = sprintf('Can not save Intensity Profiles to the file: \n%s\n%s', ...
         selectedFile, ME.message);

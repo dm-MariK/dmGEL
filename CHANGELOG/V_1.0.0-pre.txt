@@ -254,3 +254,12 @@ modified:      +dmGEL/@gelData/loadSavedData.m
 modified:      +dmGEL/settingsUI1.m
 ==========================================================================
 
+0.9.9-21 2026-12-26 : gelui.setFileCollectDataTo and improfPlotUI.exportProfiles now explicitly ask whether to append data or overwrite a file
+----------------------------------------------------------------------------------------------------------------------------------------------
+* `questdlg` is added to `gelui.setFileCollectDataTo` and `improfPlotUI.exportProfiles` 
+to explicitly ask whether to append data to a file or overwrite an existing file.
+
+modified:      +dmGEL/@gelui/setFileCollectDataTo.m
+modified:      +dmGEL/@improfPlotUI/exportProfiles.m
+==========================================================================
+
