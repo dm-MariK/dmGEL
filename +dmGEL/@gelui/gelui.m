@@ -278,7 +278,7 @@ classdef gelui < matlab.mixin.SetGet
             %% Add uiControls to the Bottom uiPanel 
             % Calculate their 'Position' first
             EdtLeft = obj.TxtLeft + obj.ValueTxtWidth + obj.TxtEdtSpan;
-            EdtWidth = 1; % <----- !!!
+            EdtWidth = 1;
             %  *  'Value:' 'text'  ---------------------------------------
             obj.hValueTxt = uicontrol(...
                 'Parent', obj.hBotPan, ...

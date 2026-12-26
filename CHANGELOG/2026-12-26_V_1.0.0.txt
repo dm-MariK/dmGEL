@@ -1,0 +1,15 @@
+Version 1.0.0 : 2026-12-26 : final cosmetic fixes, dead code and comments removed
+---------------------------------------------------------------------------------
+removed:       +dmGEL/+dmAUX/makeSettingsUI1.m
+removed:       +dmGEL/+dmAUX/makeSettingsUI1.m.v1
+removed:       +dmGEL/@gelData/loadSavedData.bac
+removed:       +dmGEL/@gelData/setBgCalcOptsUI.bac
+removed:       +dmGEL/@gelData/setNoiseFiltOptsUI.bac
+
+modified:      +dmGEL/@gelData/gelData.m
+modified:      +dmGEL/@gelui/clearSession.m
+modified:      +dmGEL/@gelui/gelui.m
+modified:      +dmGEL/@improfPlotUI/exportProfiles.m
+modified:      +dmGEL/@improfPlotUI/improfPlotUI.m
+modified:      +dmGEL/settingsUI1.m
+modified:      dmGELQUANTtool.m

@@ -116,9 +116,6 @@ classdef gelData < handle
             end
             obj.OriginalImg = I;
             obj.GrayScaledImg = K;
-            
-            % delete all HroiArr roiPolygon objecs -- better ASK whether to
-            % do this !!!
         end %importImg
 
         %% Invert Images' Colors

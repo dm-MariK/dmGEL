@@ -628,7 +628,9 @@ classdef settingsUI1 < matlab.mixin.SetGet
                 delete(obj.hHelpCustomFig);
             end
             % Delete the Figure if it is NOT 'BeingDeleted' yet
-            if strcmpi(get(obj.hFig, 'BeingDeleted'), 'off')
+            if isgraphics(obj.hFig) && ...
+                    strcmpi(get(obj.hFig, 'BeingDeleted'), 'off')
+            %if strcmpi(get(obj.hFig, 'BeingDeleted'), 'off')
                 delete(obj.hFig);
             end
         end % Delete method

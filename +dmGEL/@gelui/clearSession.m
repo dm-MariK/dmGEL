@@ -211,7 +211,7 @@ uicontrol('Parent', fig, ...
                 set(obj.hFig, 'Name', obj.GelDataObj.SessionName); % updated by GelDataObj.clearImages()
             end
             if get(bandCkb, 'Value') % clear band selections
-                delete(obj.GelDataObj.HroiArr); % <------------------------- UNDER DEVELOPMENT !!!
+                delete(obj.GelDataObj.HroiArr);
                 obj.GelDataObj.fixHroiArr;
             end
             % Close the modal dialog window

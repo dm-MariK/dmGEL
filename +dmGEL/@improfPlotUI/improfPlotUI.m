@@ -182,7 +182,7 @@ classdef  improfPlotUI < matlab.mixin.SetGet
         %% Class constructor
         function obj = improfPlotUI(h_gelui, selectionMask)
             %% Make the UI
-            % Figure itself
+            % Figure itself (invisible at this stage)
             fPos = dmGEL.Constants.ImprofPlotInitFigPosition;
             fName = dmGEL.Constants.ImprofPlotInitFigName;
             obj.hFig = figure(...
@@ -198,7 +198,7 @@ classdef  improfPlotUI < matlab.mixin.SetGet
                 'DockControls', 'on', ...
                 'PaperPositionMode', 'auto', ...
                 'PaperOrientation', 'landscape', ...
-                'Visible', 'off', ... % <------------------------------------ !!! !!! !!!
+                'Visible', 'off', ... 
                 'Name', fName ...
                 );
 
@@ -265,7 +265,9 @@ classdef  improfPlotUI < matlab.mixin.SetGet
             obj.Hgelui.HimprofPlotUI = [];
             obj.Hgelui = [];
             % Delete the Figure if it is NOT 'BeingDeleted' yet
-            if strcmpi(get(obj.hFig, 'BeingDeleted'), 'off')
+            if isgraphics(obj.hFig) && ...
+                    strcmpi(get(obj.hFig, 'BeingDeleted'), 'off')
+            %if strcmpi(get(obj.hFig, 'BeingDeleted'), 'off')
                 delete(obj.hFig);
             end
         end % Delete method
